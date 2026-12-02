@@ -873,7 +873,7 @@ tr:hover td { background: var(--bg); }
         </select>
         <button class="btn btn-primary" onclick="openGradeModal()">+ 성적 추가</button>
       </div>
-      <div class="card" style="padding:0;overflow:hidden">
+      <div class="card" style="padding:0;overflow:auto">
         <table>
           <thead>
             <tr><th>날짜</th><th>학생</th><th>유형</th><th>전체</th><th>맞은수</th><th>점수</th><th>백분위</th><th>교재</th><th>시험범위</th><th>메모</th><th>관리</th></tr>
@@ -2257,7 +2257,7 @@ function renderDetailTab(tab) {
           <tbody>${records.length ? records.map(r => `
             <tr>
               <td>${fmtDate(r.date)}</td>
-              <td><span class="badge badge-blue">${r.type||'—'}</span></td>
+              <td>${typeBadge(r.type)}</td>
               <td style="color:var(--text-muted)">${r.total!=null?r.total:'—'}</td>
               <td style="color:var(--text-muted)">${r.correct!=null?r.correct:'—'}</td>
               <td style="font-weight:700;color:var(--primary)">${r.score != null ? r.score+'점' : '—'}</td>
@@ -2825,7 +2825,7 @@ function renderGradesPage() {
     return `<tr>
       <td style="font-size:12px">${fmtDate(g.date)}</td>
       <td style="font-weight:600">${s?s.name:'—'}</td>
-      <td><span class="badge badge-blue">${g.type||'—'}</span></td>
+      <td>${typeBadge(g.type)}</td>
       <td style="color:var(--text-muted)">${g.total!=null?g.total:'—'}</td>
       <td style="color:var(--text-muted)">${g.correct!=null?g.correct:'—'}</td>
       <td style="font-weight:700;color:var(--primary)">${g.score!=null?g.score+'점':'—'}</td>
@@ -2839,6 +2839,19 @@ function renderGradesPage() {
       </td>
     </tr>`;
   }).join('') : '<tr><td colspan="11" style="text-align:center;color:var(--text-muted);padding:16px">성적 기록 없음</td></tr>';
+}
+
+// 시험 유형별 배지 색 (글자 대비 4.5:1 이상)
+const TYPE_COLORS = {
+  '단어시험': ['#dbeafe', '#1e40af'],   // 파랑
+  '문법시험': ['#fce7f3', '#9d174d'],   // 분홍
+  '단원평가': ['#dcfce7', '#166534'],   // 초록
+  '듣기시험': ['#ffedd5', '#9a3412'],   // 주황
+  '기타':     ['#e5e7eb', '#374151'],   // 회색
+};
+function typeBadge(type, label) {
+  const [bg, fg] = TYPE_COLORS[type] || TYPE_COLORS['기타'];
+  return `<span class="badge" style="background:${bg};color:${fg};white-space:nowrap">${esc(label || type || '—')}</span>`;
 }
 
 function calcScore() {
@@ -4109,7 +4122,7 @@ function buildStudentDailyCard(student, date, className, startTime, hwText) {
         const label = g.total != null && g.correct != null
           ? `${g.type} ${g.correct}/${g.total} (${g.score}점)`
           : `${g.type} ${g.score}점`;
-        return `<span class="badge badge-blue">${label}</span>`;
+        return typeBadge(g.type, label);
       }).join('')
     : '<span class="badge badge-gray" style="opacity:0.5">시험 없음</span>';
 
