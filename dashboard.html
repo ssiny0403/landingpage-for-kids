@@ -568,31 +568,11 @@ tr:hover td { background: var(--bg); }
 }
 
 /* === 역할·원생관리 === */
-.role-chip {
-  margin-top: 10px;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  padding: 6px 10px;
-  border-radius: 6px;
-  border: 1px solid rgba(255,255,255,0.3);
-  background: rgba(255,255,255,0.1);
-  color: #fff;
-  font-family: inherit;
-  font-size: 12px;
-  cursor: pointer;
-}
-.role-chip:hover { background: rgba(255,255,255,0.18); }
-.role-chip .role-sub { font-size: 10px; color: var(--primary-light); }
-
 .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
 .seg button { border: none; background: var(--surface); padding: 7px 14px; font-family: inherit; font-size: 13px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
 .seg button.active { background: var(--primary); color: #fff; }
 
-.badge-sample { background: #ede7f6; color: #4a2c7a; border: 1px dashed #8e6fc1; }
-.sample-row td { background: #fbf9fe; }
+
 
 .notice {
   background: var(--bg);
@@ -650,10 +630,6 @@ tr:hover td { background: var(--bg); }
   <div class="logo">
     <h1>씬잉글리쉬 스튜디오</h1>
     <p>원장 운영 대시보드</p>
-    <button class="role-chip" onclick="openRoleModal()" title="사용자 전환">
-      <span><span id="role-name">원장</span><br><span class="role-sub" id="role-sub">전체 조회·수정</span></span>
-      <span>⇄</span>
-    </button>
   </div>
   <nav>
     <a onclick="showPage('dashboard')" class="active" id="nav-dashboard">
@@ -668,16 +644,19 @@ tr:hover td { background: var(--bg); }
     <a onclick="showPage('grades')" id="nav-grades">
       <span class="icon">📊</span> 성적·진도
     </a>
+    <a onclick="showPage('exams')" id="nav-exams">
+      <span class="icon">🏫</span> 중등부 성적
+    </a>
     <a onclick="showPage('consultations')" id="nav-consultations">
       <span class="icon">💬</span> 상담 기록
     </a>
-    <a onclick="showPage('retention')" id="nav-retention" class="director-only">
+    <a onclick="showPage('retention')" id="nav-retention">
       <span class="icon">🔁</span> 재등록·이탈
     </a>
-    <a onclick="showPage('marketing')" id="nav-marketing" class="director-only">
+    <a onclick="showPage('marketing')" id="nav-marketing">
       <span class="icon">📣</span> 홍보 관리
     </a>
-    <a onclick="showPage('payments')" id="nav-payments" class="director-only">
+    <a onclick="showPage('payments')" id="nav-payments">
       <span class="icon">💰</span> 수강료·매출
     </a>
     <a onclick="showPage('daily')" id="nav-daily">
@@ -687,8 +666,7 @@ tr:hover td { background: var(--bg); }
       <span class="icon">📅</span> 반 편성·시간표
     </a>
   </nav>
-  <div class="backup-section director-only">
-    <button class="btn-import" style="margin-bottom:6px" onclick="openSettingsModal()">⚙ 강사·PIN·샘플 설정</button>
+  <div class="backup-section">
     <button class="btn-export" onclick="exportData()">⬇ 데이터 백업</button>
     <button class="btn-import" onclick="document.getElementById('importFile').click()">⬆ 데이터 복원</button>
     <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
@@ -721,7 +699,7 @@ tr:hover td { background: var(--bg); }
           <div class="card-title">오늘 수업 일정</div>
           <div id="today-classes"></div>
         </div>
-        <div class="card director-only">
+        <div class="card">
           <div class="card-title">미납 수강료</div>
           <div id="unpaid-list"></div>
         </div>
@@ -732,7 +710,7 @@ tr:hover td { background: var(--bg); }
           <div class="card-title">팔로업 필요 상담</div>
           <div id="followup-list"></div>
         </div>
-        <div class="card director-only">
+        <div class="card">
           <div class="card-title">이번 달 매출</div>
           <div id="monthly-revenue"></div>
         </div>
@@ -752,17 +730,11 @@ tr:hover td { background: var(--bg); }
             <option value="">전체 학년</option>
           </select>
           <select id="student-status-filter" onchange="renderStudentList()">
-            <option value="">전체 상태</option>
+            <option value="">재원+휴원</option>
             <option>재원</option>
             <option>휴원</option>
-            <option>퇴원</option>
           </select>
-          <select id="student-sample-filter" onchange="renderStudentList()">
-            <option value="">실제+샘플</option>
-            <option value="real">실제 자료만</option>
-            <option value="sample">샘플만</option>
-          </select>
-          <button class="btn btn-primary director-only" onclick="openStudentModal()">+ 학생 등록</button>
+          <button class="btn btn-primary" onclick="openStudentModal()">+ 학생 등록</button>
         </div>
         <div id="student-summary" class="mini-stats card" style="padding:14px 20px"></div>
         <div class="card" style="padding:0;overflow:auto">
@@ -770,7 +742,7 @@ tr:hover td { background: var(--bg); }
             <thead>
               <tr>
                 <th>이름</th><th>반</th><th>학교/학년</th><th>상태</th>
-                <th class="director-only">수강료</th><th>학부모</th><th>등록일</th><th>관리</th>
+                <th>수강료</th><th>학부모</th><th>등록일</th><th>관리</th>
               </tr>
             </thead>
             <tbody id="student-tbody"></tbody>
@@ -786,10 +758,10 @@ tr:hover td { background: var(--bg); }
             <div class="sub" id="detail-sub"></div>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
-            <button class="btn btn-sm director-only" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.4)" onclick="openReportModal()">📄 리포트</button>
-            <button class="btn btn-sm director-only" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.4)" onclick="editStudentFromDetail()">✏ 수정</button>
-            <button class="btn btn-sm director-only" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.4)" onclick="openMoveModal(currentDetailId)">⇄ 반 이동</button>
-            <button class="btn btn-sm director-only" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.4)" onclick="openStatusModal(currentDetailId)">상태 변경</button>
+            <button class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.4)" onclick="openReportModal()">📄 리포트</button>
+            <button class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.4)" onclick="editStudentFromDetail()">✏ 수정</button>
+            <button class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.4)" onclick="openMoveModal(currentDetailId)">⇄ 반 이동</button>
+            <button class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.4)" onclick="openStatusModal(currentDetailId)">상태 변경</button>
             <button class="btn btn-sm" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.4)" onclick="closeStudentDetail()">← 목록으로</button>
           </div>
         </div>
@@ -798,14 +770,16 @@ tr:hover td { background: var(--bg); }
           <button class="detail-tab active" data-tab="info" onclick="switchDetailTab('info')">기본 정보</button>
           <button class="detail-tab" data-tab="attend" onclick="switchDetailTab('attend')">출결 누적</button>
           <button class="detail-tab" data-tab="grades" onclick="switchDetailTab('grades')">성적·진도</button>
+          <button class="detail-tab" data-tab="exams" onclick="switchDetailTab('exams')">중등부 성적</button>
           <button class="detail-tab" data-tab="consult" onclick="switchDetailTab('consult')">상담 기록</button>
           <button class="detail-tab" data-tab="history" onclick="switchDetailTab('history')">반·상태 이력</button>
-          <button class="detail-tab director-only" data-tab="payment" onclick="switchDetailTab('payment')">수강료</button>
+          <button class="detail-tab" data-tab="payment" onclick="switchDetailTab('payment')">수강료</button>
         </div>
 
         <div class="detail-section active" id="detail-info"></div>
         <div class="detail-section" id="detail-attend"></div>
         <div class="detail-section" id="detail-grades"></div>
+        <div class="detail-section" id="detail-exams"></div>
         <div class="detail-section" id="detail-consult"></div>
         <div class="detail-section" id="detail-history"></div>
         <div class="detail-section" id="detail-payment"></div>
@@ -894,6 +868,7 @@ tr:hover td { background: var(--bg); }
           <option>단어시험</option>
           <option>단원평가</option>
           <option>듣기시험</option>
+          <option>문법시험</option>
           <option>기타</option>
         </select>
         <button class="btn btn-primary" onclick="openGradeModal()">+ 성적 추가</button>
@@ -904,6 +879,30 @@ tr:hover td { background: var(--bg); }
             <tr><th>날짜</th><th>학생</th><th>유형</th><th>전체</th><th>맞은수</th><th>점수</th><th>백분위</th><th>교재</th><th>시험범위</th><th>메모</th><th>관리</th></tr>
           </thead>
           <tbody id="grade-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== 중등부 성적 ===== -->
+    <div class="page" id="page-exams">
+      <div class="filter-bar">
+        <input type="text" id="exam-search" placeholder="학생 이름 검색…" aria-label="학생 이름 검색" oninput="renderExamsPage()">
+        <select id="exam-year-filter" aria-label="연도" onchange="renderExamsPage()"><option value="">전체 연도</option></select>
+        <select id="exam-grade-filter" aria-label="학년" onchange="renderExamsPage()">
+          <option value="">전체 학년</option><option>중1</option><option>중2</option><option>중3</option>
+        </select>
+        <select id="exam-term-filter" aria-label="학기" onchange="renderExamsPage()">
+          <option value="">전체 학기</option><option>1학기</option><option>2학기</option>
+        </select>
+        <select id="exam-kind-filter" aria-label="시험" onchange="renderExamsPage()">
+          <option value="">중간+기말</option><option>중간고사</option><option>기말고사</option>
+        </select>
+        <button class="btn btn-primary" onclick="openExamModal()">+ 중등 성적 추가</button>
+      </div>
+      <div class="card" style="padding:0;overflow:auto">
+        <table>
+          <thead><tr><th>학생</th><th>연도</th><th>학년</th><th>학기</th><th>시험</th><th>총점</th><th>객관식</th><th>서술형</th><th>시험범위</th><th>메모</th><th>관리</th></tr></thead>
+          <tbody id="exam-tbody"></tbody>
         </table>
       </div>
     </div>
@@ -968,7 +967,7 @@ tr:hover td { background: var(--bg); }
     <!-- ===== 시간표 ===== -->
     <div class="page" id="page-timetable">
       <div class="card">
-        <div class="card-title">시간 중복 확인 <span style="font-size:11px;font-weight:400;color:var(--text-muted)">학생 · 강사 · 교실 기준</span></div>
+        <div class="card-title">시간 중복 확인 <span style="font-size:11px;font-weight:400;color:var(--text-muted)">수업끼리 · 학생별</span></div>
         <div id="conflict-list"></div>
       </div>
       <div class="card">
@@ -977,12 +976,12 @@ tr:hover td { background: var(--bg); }
       </div>
       <div class="card">
         <div class="card-title">
-          <span>수업 목록 (요일·시간·담당 강사·교실)</span>
-          <button class="btn btn-primary btn-sm director-only" onclick="openSessionModal()">+ 수업 추가</button>
+          <span>수업 목록 (요일·시간·교실)</span>
+          <button class="btn btn-primary btn-sm" onclick="openSessionModal()">+ 수업 추가</button>
         </div>
         <div style="overflow-x:auto">
           <table>
-            <thead><tr><th>반</th><th>요일</th><th>시간</th><th>담당 강사</th><th>교실</th><th>학생 수</th><th class="director-only">관리</th></tr></thead>
+            <thead><tr><th>반</th><th>요일</th><th>시간</th><th>교실</th><th>학생 수</th><th>관리</th></tr></thead>
             <tbody id="session-tbody"></tbody>
           </table>
         </div>
@@ -995,7 +994,7 @@ tr:hover td { background: var(--bg); }
         <div class="card-title">반 이동 이력</div>
         <div style="overflow-x:auto">
           <table>
-            <thead><tr><th>날짜</th><th>학생</th><th>이전 반</th><th>이동한 반</th><th>사유</th><th>처리자</th></tr></thead>
+            <thead><tr><th>날짜</th><th>학생</th><th>이전 반</th><th>이동한 반</th><th>사유</th></tr></thead>
             <tbody id="move-history-tbody"></tbody>
           </table>
         </div>
@@ -1081,11 +1080,6 @@ tr:hover td { background: var(--bg); }
       <div class="form-group form-full">
         <label>메모</label>
         <textarea id="s-memo" placeholder="특이사항, 주의사항 등"></textarea>
-      </div>
-      <div class="form-group form-full">
-        <label style="display:flex;align-items:center;gap:6px;color:var(--text)">
-          <input type="checkbox" id="s-sample"> 샘플(연습용) 학생 — 실제 원생이 아니면 체크하세요. 통계에서 제외됩니다.
-        </label>
       </div>
       <div class="form-full notice" id="s-edit-hint" style="margin:0;display:none">
         반·재원 상태는 이력이 남도록 <strong>⇄ 반 이동</strong> / <strong>상태 변경</strong> 버튼으로만 바꿀 수 있습니다.
@@ -1210,6 +1204,7 @@ tr:hover td { background: var(--bg); }
           <option>단어시험</option>
           <option>단원평가</option>
           <option>듣기시험</option>
+          <option>문법시험</option>
           <option>기타</option>
         </select>
       </div>
@@ -1249,6 +1244,36 @@ tr:hover td { background: var(--bg); }
   </div>
 </div>
 
+<!-- 중등부 성적 추가/수정 모달 -->
+<div class="modal-overlay" id="exam-modal">
+  <div class="modal">
+    <h3 id="exam-modal-title">중등부 성적 추가</h3>
+    <div class="form-grid">
+      <div class="form-group"><label for="x-student">학생 *</label><select id="x-student" onchange="prefillExamGrade()"></select></div>
+      <div class="form-group"><label for="x-year">연도 *</label><input type="number" id="x-year" min="2000" max="2100"></div>
+      <div class="form-group"><label for="x-grade">학년 *</label>
+        <select id="x-grade"><option value="">선택하세요</option><option>중1</option><option>중2</option><option>중3</option></select></div>
+      <div class="form-group"><label for="x-term">학기 *</label>
+        <select id="x-term"><option value="">선택하세요</option><option>1학기</option><option>2학기</option></select></div>
+      <div class="form-group"><label for="x-kind">시험 *</label>
+        <select id="x-kind"><option value="">선택하세요</option><option>중간고사</option><option>기말고사</option></select></div>
+      <div class="form-group"><label for="x-date">시험일 (선택)</label><input type="date" id="x-date"></div>
+      <div class="form-group"><label for="x-mc">객관식 점수</label><input type="number" id="x-mc" min="0" step="0.1" placeholder="예) 62" oninput="calcExamTotal()"></div>
+      <div class="form-group"><label for="x-mcmax">객관식 배점 (선택)</label><input type="number" id="x-mcmax" min="0" step="0.1" placeholder="예) 70"></div>
+      <div class="form-group"><label for="x-sa">서술형 점수</label><input type="number" id="x-sa" min="0" step="0.1" placeholder="예) 25" oninput="calcExamTotal()"></div>
+      <div class="form-group"><label for="x-samax">서술형 배점 (선택)</label><input type="number" id="x-samax" min="0" step="0.1" placeholder="예) 30"></div>
+      <div class="form-group"><label for="x-total">총점 *</label><input type="number" id="x-total" min="0" step="0.1" placeholder="예) 87"></div>
+      <div class="form-group"><label for="x-range">시험범위</label><input type="text" id="x-range" placeholder="예) 3~4과"></div>
+      <div class="form-group form-full"><label for="x-note">메모</label><textarea id="x-note" placeholder="예) 서술형 시제 실수 2개"></textarea></div>
+    </div>
+    <p style="font-size:12px;color:var(--text-muted);margin-top:8px">객관식과 서술형을 모두 넣으면 총점은 자동 합산됩니다. 세부 점수를 모르면 비워 두고 총점만 입력하세요. 빈칸은 0점으로 처리하지 않습니다.</p>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('exam-modal')">취소</button>
+      <button class="btn btn-primary" onclick="saveExam()">저장</button>
+    </div>
+  </div>
+</div>
+
 <!-- 수업(세션) 추가/수정 모달 -->
 <div class="modal-overlay" id="session-modal">
   <div class="modal">
@@ -1258,10 +1283,6 @@ tr:hover td { background: var(--bg); }
         <label>반 이름 *</label>
         <input type="text" id="ss-name" list="ss-name-list" placeholder="뉴욕반">
         <datalist id="ss-name-list"></datalist>
-      </div>
-      <div class="form-group">
-        <label>담당 강사</label>
-        <select id="ss-teacher"></select>
       </div>
       <div class="form-group form-full">
         <label>요일 *</label>
@@ -1275,7 +1296,7 @@ tr:hover td { background: var(--bg); }
         <label>종료 시간 *</label>
         <input type="time" id="ss-end">
       </div>
-      <div class="form-group form-full">
+      <div class="form-group">
         <label>교실</label>
         <input type="text" id="ss-room" placeholder="예) 1강의실">
       </div>
@@ -1374,60 +1395,6 @@ tr:hover td { background: var(--bg); }
       <button class="btn btn-ghost" onclick="openStatusModal(editingId['retention-modal'])">상태 변경(휴원·퇴원·복귀)</button>
       <button class="btn btn-ghost" onclick="closeModal('retention-modal')">닫기</button>
       <button class="btn btn-primary" onclick="saveRenewal()">재등록 확인 저장</button>
-    </div>
-  </div>
-</div>
-
-<!-- 사용자(역할) 전환 모달 -->
-<div class="modal-overlay" id="role-modal">
-  <div class="modal" style="width:400px">
-    <h3>누가 사용하나요?</h3>
-    <div class="form-group">
-      <label>사용자</label>
-      <select id="role-select" onchange="document.getElementById('role-pin-wrap').style.display = this.value === 'director' && getDirectorPinHash() ? '' : 'none'"></select>
-    </div>
-    <div class="form-group mt-8" id="role-pin-wrap" style="display:none">
-      <label>원장 PIN</label>
-      <input type="password" id="role-pin" inputmode="numeric" autocomplete="off">
-    </div>
-    <p style="font-size:12px;color:var(--text-muted);margin-top:12px;line-height:1.6">
-      강사는 담당 반 학생의 출결·성적·상담만 조회·입력할 수 있고, 수강료·홍보·학생 등록/반 이동/상태 변경·백업은 원장만 할 수 있습니다.
-    </p>
-    <div class="modal-footer">
-      <button class="btn btn-primary" onclick="confirmRole()">시작하기</button>
-    </div>
-  </div>
-</div>
-
-<!-- 설정 모달 (원장) -->
-<div class="modal-overlay" id="settings-modal">
-  <div class="modal">
-    <h3>⚙ 설정</h3>
-    <div class="card-title" style="font-size:13px;margin-bottom:8px">강사 관리</div>
-    <div id="teacher-list" style="margin-bottom:8px"></div>
-    <div class="filter-bar">
-      <input type="text" id="new-teacher-name" placeholder="강사 이름">
-      <button class="btn btn-primary btn-sm" onclick="addTeacher()">+ 강사 추가</button>
-    </div>
-
-    <div class="card-title" style="font-size:13px;margin:16px 0 8px">원장 PIN</div>
-    <p style="font-size:12px;color:var(--text-muted);margin-bottom:8px">PIN을 정하면 이 PC에서 원장 모드로 들어갈 때 PIN을 묻습니다. (같은 PC 안에서 강사와 화면을 나누는 용도이며, 해킹 방지용 보안 장치는 아닙니다.)</p>
-    <div class="filter-bar">
-      <input type="password" id="new-pin" inputmode="numeric" placeholder="새 PIN (숫자 4자리 이상)" autocomplete="off">
-      <button class="btn btn-primary btn-sm" onclick="setDirectorPin()">PIN 저장</button>
-      <button class="btn btn-ghost btn-sm" onclick="clearDirectorPin()">PIN 해제</button>
-    </div>
-    <div id="pin-state" style="font-size:12px;color:var(--text-muted)"></div>
-
-    <div class="card-title" style="font-size:13px;margin:16px 0 8px">샘플(연습용) 자료</div>
-    <p style="font-size:12px;color:var(--text-muted);margin-bottom:8px">샘플 학생은 <span class="badge badge-sample">샘플</span> 표시가 붙고 홈 통계·매출에서 빠집니다. 삭제 버튼은 샘플 표시된 학생과 그 학생의 기록만 지웁니다.</p>
-    <div class="filter-bar">
-      <button class="btn btn-ghost btn-sm" onclick="loadSampleData()">샘플 학생 3명 넣기</button>
-      <button class="btn btn-danger btn-sm" onclick="deleteSampleData()">샘플 자료 모두 삭제</button>
-      <span id="sample-count" style="font-size:12px;color:var(--text-muted)"></span>
-    </div>
-    <div class="modal-footer">
-      <button class="btn btn-ghost" onclick="closeModal('settings-modal')">닫기</button>
     </div>
   </div>
 </div>
@@ -1564,7 +1531,6 @@ const CLASS_FEES = {
 
 const WEEK_DAYS = ['월','화','수','목','금','토'];
 const CLASS_COLORS = { '영어첫단추반':'#92308D','뉴욕반':'#2980b9','버클리반':'#27ae60','워싱턴반':'#e67e22','아이비반':'#e74c3c' };
-const DIRECTOR_ID = 't-director';
 // 2026학년도 실제 시간표 — 'classes' 저장소가 비어 있을 때 한 번만 채워 넣는다
 const DEFAULT_SESSIONS = [
   { name: '영어첫단추반', days: ['월','화','목'], start: '14:10', end: '15:10' },
@@ -1574,8 +1540,8 @@ const DEFAULT_SESSIONS = [
   { name: '워싱턴반',     days: ['화','목'],       start: '17:35', end: '18:55' },
   { name: '아이비반',     days: ['월','수'],       start: '16:30', end: '18:30' },
 ];
-// 백업·복원 대상 (설정·PIN은 제외)
-const DATA_KEYS = ['students','attendance','grades','consultations','payments','marketing','classes','teachers','history'];
+// 백업·복원 대상
+const DATA_KEYS = ['students','attendance','grades','consultations','payments','marketing','classes','history','schoolExams'];
 
 /* === 스토리지 헬퍼 === */
 function getAll(key) {
@@ -1609,17 +1575,13 @@ function esc(v) {
   return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
 
-/* === 수업(세션)·강사 데이터 === */
+/* === 수업(세션) 데이터 === */
 function ensureSeedData() {
-  if (!getAll('teachers').some(t => t.id === DIRECTOR_ID)) {
-    saveAll('teachers', [{ id: DIRECTOR_ID, name: '원장', role: '원장', active: true }, ...getAll('teachers')]);
-  }
   if (localStorage.getItem(PREFIX + 'classes') === null) {
-    saveAll('classes', DEFAULT_SESSIONS.map(s => ({ id: uid(), ...s, teacherId: DIRECTOR_ID, room: '' })));
+    saveAll('classes', DEFAULT_SESSIONS.map(s => ({ id: uid(), ...s, room: '' })));
   }
 }
 function getSessions() { return getAll('classes'); }
-function teacherName(id) { const t = getById('teachers', id); return t ? t.name : '미지정'; }
 function classNames() {
   const names = getSessions().map(s => s.name);
   Object.keys(CLASS_FEES).forEach(n => names.push(n));
@@ -1629,7 +1591,7 @@ function classNames() {
 function studentClasses(s) { return [s.className, ...(s.extraClasses || [])].filter(Boolean); }
 function inClass(s, name) { return studentClasses(s).includes(name); }
 function sessionsOn(day) {
-  return getSessions().filter(t => t.days.includes(day) && inRoleSession(t))
+  return getSessions().filter(t => t.days.includes(day))
     .sort((a, b) => a.start.localeCompare(b.start));
 }
 function startTimeFor(className, day) {
@@ -1660,12 +1622,8 @@ function findConflicts(sessions, students) {
     for (let j = i + 1; j < sessions.length; j++) {
       const a = sessions[i], b = sessions[j];
       if (!overlaps(a, b)) continue;
-      if (a.teacherId && a.teacherId === b.teacherId) {
-        list.push({ kind: '강사', who: teacherName(a.teacherId), detail: `${sessionLabel(a)} ↔ ${sessionLabel(b)} (${sharedDays(a, b)})` });
-      }
-      if (a.room && a.room.trim() && a.room.trim() === (b.room || '').trim()) {
-        list.push({ kind: '교실', who: a.room.trim(), detail: `${sessionLabel(a)} ↔ ${sessionLabel(b)} (${sharedDays(a, b)})` });
-      }
+      // 원장 혼자 가르치므로 두 수업이 겹치면 그 자체가 중복
+      list.push({ kind: '수업', who: '원장 수업 시간', detail: `${sessionLabel(a)} ↔ ${sessionLabel(b)} (${sharedDays(a, b)})` });
     }
   }
   students.filter(s => s.status !== '퇴원').forEach(st => {
@@ -1686,7 +1644,7 @@ function studentConflicts(student) {
 }
 function conflictHtml(list, emptyText) {
   if (!list.length) return emptyText ? `<p style="color:var(--green);font-size:13px">${emptyText}</p>` : '';
-  const color = { '학생': 'badge-red', '강사': 'badge-orange', '교실': 'badge-blue' };
+  const color = { '학생': 'badge-red', '수업': 'badge-orange' };
   return list.map(c => `<div class="conflict-item">
       <span class="badge ${color[c.kind]}">${c.kind}</span>
       <div><strong>${esc(c.who)}</strong><div style="font-size:12px;color:var(--text-muted)">${esc(c.detail)}</div></div>
@@ -1695,7 +1653,7 @@ function conflictHtml(list, emptyText) {
 
 /* === 반·상태 이력 === */
 function addHistory(entry) {
-  return upsert('history', { id: uid(), at: new Date().toISOString(), by: currentUserName(), ...entry });
+  return upsert('history', { id: uid(), at: new Date().toISOString(), ...entry });
 }
 function historyOf(studentId) {
   return getAll('history').filter(h => h.studentId === studentId)
@@ -1724,165 +1682,8 @@ function periodText(p) {
   return `${p.status} ${fmtDate(p.from)} ~ ${p.to ? fmtDate(p.to) : '현재'}`;
 }
 
-/* === 역할(원장/강사) === */
-function getSession() {
-  try { return JSON.parse(sessionStorage.getItem(PREFIX + 'role')) || null; } catch { return null; }
-}
-function setSession(v) { sessionStorage.setItem(PREFIX + 'role', JSON.stringify(v)); }
-function isDirector() { const s = getSession(); return !s || s.role === 'director'; }
-function currentTeacherId() { const s = getSession(); return s && s.role === 'teacher' ? s.teacherId : null; }
-function currentUserName() { return isDirector() ? '원장' : teacherName(currentTeacherId()); }
-function requireDirector() {
-  if (isDirector()) return true;
-  alert('원장만 할 수 있는 작업입니다.');
-  return false;
-}
-// 강사는 담당 수업만, 원장은 전체
-function inRoleSession(session) { return isDirector() || session.teacherId === currentTeacherId(); }
-function myClassNames() {
-  return [...new Set(getSessions().filter(inRoleSession).map(s => s.name))];
-}
-function scopedStudents() {
-  const all = getAll('students');
-  if (isDirector()) return all;
-  const mine = myClassNames();
-  return all.filter(s => studentClasses(s).some(c => mine.includes(c)));
-}
-function canSeeStudent(id) { return scopedStudents().some(s => s.id === id); }
-function isSampleStudent(id) { const s = getById('students', id); return !!(s && s.isSample); }
-function sampleBadge(s) { return s && s.isSample ? ' <span class="badge badge-sample">샘플</span>' : ''; }
-
-function getDirectorPinHash() { return localStorage.getItem(PREFIX + 'directorPin') || ''; }
-async function hashPin(pin) {
-  const text = 'ssiny-pin:' + pin;
-  if (window.crypto && crypto.subtle) {
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
-  }
-  let h = 5381; for (const ch of text) h = ((h << 5) + h + ch.charCodeAt(0)) | 0;
-  return 'f' + (h >>> 0).toString(16);
-}
-function openRoleModal() {
-  const teachers = getAll('teachers').filter(t => t.id !== DIRECTOR_ID && t.active !== false);
-  const sel = document.getElementById('role-select');
-  sel.innerHTML = `<option value="director">원장</option>` +
-    teachers.map(t => `<option value="${t.id}">${esc(t.name)} (강사)</option>`).join('');
-  const s = getSession();
-  sel.value = s && s.role === 'teacher' ? s.teacherId : 'director';
-  document.getElementById('role-pin').value = '';
-  document.getElementById('role-pin-wrap').style.display = sel.value === 'director' && getDirectorPinHash() ? '' : 'none';
-  openModal('role-modal');
-}
-async function confirmRole() {
-  const val = document.getElementById('role-select').value;
-  if (val === 'director') {
-    const saved = getDirectorPinHash();
-    if (saved && await hashPin(document.getElementById('role-pin').value) !== saved) {
-      alert('PIN이 맞지 않습니다.'); return;
-    }
-    setSession({ role: 'director' });
-  } else {
-    setSession({ role: 'teacher', teacherId: val });
-  }
-  document.getElementById('role-modal').classList.remove('open');
-  applyRoleUI();
-  showPage('dashboard');
-}
-function applyRoleUI() {
-  const director = isDirector();
-  document.querySelectorAll('.director-only').forEach(el => { el.style.display = director ? '' : 'none'; });
-  document.getElementById('role-name').textContent = currentUserName() + (director ? '' : ' 선생님');
-  document.getElementById('role-sub').textContent = director ? '전체 조회·수정' : `담당 반: ${myClassNames().join(', ') || '없음'}`;
-}
-const DIRECTOR_PAGES = ['retention', 'marketing', 'payments'];
-
-/* === 설정: 강사·PIN·샘플 === */
-function openSettingsModal() {
-  if (!requireDirector()) return;
-  renderSettings();
-  openModal('settings-modal');
-}
-function renderSettings() {
-  const teachers = getAll('teachers');
-  const sessions = getSessions();
-  document.getElementById('teacher-list').innerHTML = teachers.map(t => {
-    const count = sessions.filter(s => s.teacherId === t.id).length;
-    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)">
-      <span><strong>${esc(t.name)}</strong> <span class="badge ${t.id === DIRECTOR_ID ? 'badge-purple' : 'badge-gray'}">${t.id === DIRECTOR_ID ? '원장' : '강사'}</span>
-        ${t.active === false ? '<span class="badge badge-gray">비활성</span>' : ''}
-        <span style="font-size:12px;color:var(--text-muted)">담당 수업 ${count}개</span></span>
-      ${t.id === DIRECTOR_ID ? '' : `<button class="btn btn-sm btn-ghost" onclick="toggleTeacherActive('${t.id}')">${t.active === false ? '다시 활성화' : '비활성화'}</button>`}
-    </div>`;
-  }).join('');
-  document.getElementById('pin-state').textContent = getDirectorPinHash() ? '현재: PIN 설정됨' : '현재: PIN 없음 (누구나 원장 모드)';
-  const sampleStudents = getAll('students').filter(s => s.isSample).length;
-  document.getElementById('sample-count').textContent = `현재 샘플 학생 ${sampleStudents}명`;
-}
-function addTeacher() {
-  if (!requireDirector()) return;
-  const name = document.getElementById('new-teacher-name').value.trim();
-  if (!name) { alert('강사 이름을 입력하세요.'); return; }
-  if (upsert('teachers', { id: uid(), name, role: '강사', active: true })) {
-    document.getElementById('new-teacher-name').value = '';
-    renderSettings();
-  }
-}
-function toggleTeacherActive(id) {
-  if (!requireDirector()) return;
-  const arr = getAll('teachers');
-  const t = arr.find(x => x.id === id);
-  if (!t) return;
-  t.active = t.active === false;
-  if (saveAll('teachers', arr)) renderSettings();
-}
-async function setDirectorPin() {
-  if (!requireDirector()) return;
-  const pin = document.getElementById('new-pin').value.trim();
-  if (!/^\d{4,}$/.test(pin)) { alert('숫자 4자리 이상으로 입력하세요.'); return; }
-  localStorage.setItem(PREFIX + 'directorPin', await hashPin(pin));
-  document.getElementById('new-pin').value = '';
-  renderSettings();
-  alert('PIN이 저장됐습니다. 다음에 대시보드를 열 때 사용자 선택 화면이 나옵니다.');
-}
-function clearDirectorPin() {
-  if (!requireDirector()) return;
-  if (!confirm('원장 PIN을 해제할까요?')) return;
-  localStorage.removeItem(PREFIX + 'directorPin');
-  renderSettings();
-}
-function loadSampleData() {
-  if (!requireDirector()) return;
-  if (getAll('students').some(s => s.isSample)) { alert('이미 샘플 학생이 있습니다. 먼저 샘플 자료를 삭제하세요.'); return; }
-  const d = today();
-  const samples = [
-    { name: '샘플 하늘', className: '뉴욕반', grade: '3학년', school: '샘플초' },
-    { name: '샘플 바다', className: '버클리반', grade: '4학년', school: '샘플초' },
-    { name: '샘플 별님', className: '아이비반', grade: '중1', school: '샘플중' },
-  ].map(x => ({ id: uid(), ...x, isSample: true, status: '재원', program: '키즈/주니어', enrollDate: d,
-      tuitionFee: CLASS_FEES[x.className] || 0, tuitionCycle: '월납', parentName: '', parentPhone: '', parentKakao: '', memo: '연습용 샘플 학생', extraClasses: [] }));
-  const ok = saveAll('students', [...getAll('students'), ...samples]);
-  if (ok) {
-    samples.forEach(s => addHistory({ studentId: s.id, kind: '신규 등록', date: d, from: '', to: s.className, reason: '샘플 자료' }));
-    renderSettings(); fillClassSelects(); renderCurrentPage();
-    alert('샘플 학생 3명을 넣었습니다. 목록에서 "샘플" 표시로 구분됩니다.');
-  }
-}
-function deleteSampleData() {
-  if (!requireDirector()) return;
-  const ids = getAll('students').filter(s => s.isSample).map(s => s.id);
-  if (!ids.length) { alert('삭제할 샘플 자료가 없습니다.'); return; }
-  if (!confirm(`샘플 학생 ${ids.length}명과 그 학생들의 출결·성적·상담·수납·이력 기록만 삭제합니다. 실제 원생 자료는 건드리지 않습니다. 진행할까요?`)) return;
-  let ok = saveAll('students', getAll('students').filter(s => !s.isSample));
-  ['attendance','grades','consultations','payments','history'].forEach(k => {
-    ok = saveAll(k, getAll(k).filter(r => !ids.includes(r.studentId))) && ok;
-  });
-  renderSettings(); fillClassSelects(); renderCurrentPage();
-  alert(ok ? '샘플 자료를 삭제했습니다.' : '일부 삭제가 저장되지 않았습니다. 다시 시도하세요.');
-}
-
 /* === 백업/복원 === */
 async function exportData() {
-  if (!requireDirector()) return;
   const data = {};
   DATA_KEYS.forEach(k => {
     data[k] = getAll(k);
@@ -1929,18 +1730,16 @@ async function exportData() {
 function importData(e) {
   const file = e.target.files[0];
   if (!file) return;
-  if (!requireDirector()) { e.target.value = ''; return; }
   if (!confirm('현재 데이터를 덮어쓰고 복원하시겠습니까?')) { e.target.value = ''; return; }
   const reader = new FileReader();
   reader.onload = ev => {
     let data;
     try { data = JSON.parse(ev.target.result); } catch { alert('파일 형식이 올바르지 않습니다.'); return; }
     let ok = true;
-    // 예전 백업에 없는 항목(반 편성·강사·이력)은 현재 값을 유지한다
+    // 예전 백업에 없는 항목(반 편성·이력)은 현재 값을 유지한다
     DATA_KEYS.forEach(k => { if (Array.isArray(data[k])) ok = saveAll(k, data[k]) && ok; });
     ensureSeedData();
     fillClassSelects();
-    applyRoleUI();
     renderCurrentPage();
     alert(ok ? '복원 완료!' : '⚠ 일부 항목이 저장되지 않았습니다. 다시 시도하세요.');
   };
@@ -1996,7 +1795,6 @@ function getDayKo(dateStr) {
 let currentPage = 'dashboard';
 
 function showPage(page) {
-  if (!isDirector() && DIRECTOR_PAGES.includes(page)) page = 'dashboard';
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('#sidebar nav a').forEach(a => a.classList.remove('active'));
   document.getElementById('page-' + page).classList.add('active');
@@ -2005,7 +1803,7 @@ function showPage(page) {
 
   const titles = {
     dashboard: '대시보드 홈', students: '원생 현황판', attendance: '출결·수업',
-    grades: '성적·진도', consultations: '상담 기록', retention: '재등록·이탈', marketing: '홍보 관리',
+    grades: '성적·진도', exams: '중등부 성적', consultations: '상담 기록', retention: '재등록·이탈', marketing: '홍보 관리',
     payments: '수강료·매출', daily: '데일리 알림장', timetable: '반 편성·시간표'
   };
   document.getElementById('page-title').textContent = titles[page] || '';
@@ -2020,6 +1818,7 @@ function renderCurrentPage() {
   else if (currentPage === 'consultations') renderConsultationsPage();
   else if (currentPage === 'retention') renderRetentionPage();
   else if (currentPage === 'grades') renderGradesPage();
+  else if (currentPage === 'exams') renderExamsPage();
   else if (currentPage === 'marketing') renderMarketingPage();
   else if (currentPage === 'daily') renderDailyPage();
   else if (currentPage === 'timetable') renderTimetable();
@@ -2043,13 +1842,11 @@ document.querySelectorAll('.modal-overlay').forEach(m => {
 
 /* === 대시보드 홈 === */
 function renderDashboard() {
-  // 통계는 실제 원생만 (샘플 제외)
-  const students = scopedStudents().filter(s => !s.isSample);
+  const students = getAll('students');
   const realIds = new Set(students.map(s => s.id));
   const payments = getAll('payments').filter(p => realIds.has(p.studentId));
   const consults = getAll('consultations').filter(c => realIds.has(c.studentId));
   const now = thisMonth();
-  const sampleCount = scopedStudents().filter(s => s.isSample).length;
 
   const active = students.filter(s => s.status === '재원').length;
   const onLeave = students.filter(s => s.status === '휴원').length;
@@ -2057,17 +1854,13 @@ function renderDashboard() {
   const followup = consults.filter(c => !c.done && c.followUp).length;
   const monthRevenue = payments.filter(p => p.status === '완납' && p.paidDate && p.paidDate.startsWith(now))
     .reduce((s, p) => s + Number(p.amount || 0), 0);
-  const conflicts = findConflicts(getSessions().filter(inRoleSession), students).length;
+  const conflicts = findConflicts(getSessions(), students).length;
 
   document.getElementById('home-stats').innerHTML = `
     <div class="stat-card"><div class="val">${active}</div><div class="label">재원 학생${onLeave ? ` · 휴원 ${onLeave}` : ''}</div></div>
-    ${isDirector()
-      ? `<div class="stat-card"><div class="val" style="color:var(--red)">${unpaid}</div><div class="label">미납 건수</div></div>`
-      : `<div class="stat-card"><div class="val">${myClassNames().length}</div><div class="label">담당 반</div></div>`}
+    <div class="stat-card"><div class="val" style="color:var(--red)">${unpaid}</div><div class="label">미납 건수</div></div>
     <div class="stat-card"><div class="val" style="color:var(--orange)">${followup}</div><div class="label">팔로업 필요</div></div>
-    ${isDirector()
-      ? `<div class="stat-card"><div class="val" style="font-size:20px">₩${(monthRevenue/10000).toFixed(0)}만</div><div class="label">이번달 매출</div></div>`
-      : `<div class="stat-card" style="cursor:pointer" onclick="showPage('timetable')"><div class="val" style="color:${conflicts ? 'var(--red)' : 'var(--green)'}">${conflicts}</div><div class="label">시간 중복</div></div>`}
+    <div class="stat-card"><div class="val" style="font-size:20px">₩${(monthRevenue/10000).toFixed(0)}만</div><div class="label">이번달 매출</div></div>
   `;
 
   const todayClasses = sessionsOn(getDayKo(today()));
@@ -2077,13 +1870,12 @@ function renderDashboard() {
         return `
         <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);flex-wrap:wrap">
           <span class="badge badge-purple" style="background:${color}20;color:${color}">${esc(t.name)}</span>
-          <span style="font-size:13px;color:var(--text-muted)">${t.start}~${t.end} · ${esc(teacherName(t.teacherId))}${t.room ? ' · ' + esc(t.room) : ''}</span>
+          <span style="font-size:13px;color:var(--text-muted)">${t.start}~${t.end}${t.room ? ' · ' + esc(t.room) : ''}</span>
           <button class="btn btn-sm btn-ghost" style="margin-left:auto" onclick="openAttendanceFor('${esc(t.name)}')">출결 체크</button>
         </div>`;
       }).join('')
     : '<p class="text-muted" style="padding:8px 0">오늘 수업 없음</p>')
-    + (sampleCount ? `<p style="font-size:11px;color:var(--text-muted);margin-top:8px">※ 통계에서 샘플 학생 ${sampleCount}명은 제외했습니다.</p>` : '')
-    + (isDirector() && conflicts ? `<p style="font-size:12px;color:var(--red);margin-top:8px;cursor:pointer" onclick="showPage('timetable')">⚠ 시간 중복 ${conflicts}건 — 반 편성·시간표에서 확인하세요</p>` : '');
+    + (conflicts ? `<p style="font-size:12px;color:var(--red);margin-top:8px;cursor:pointer" onclick="showPage('timetable')">⚠ 시간 중복 ${conflicts}건 — 반 편성·시간표에서 확인하세요</p>` : '');
 
   const unpaidList = payments.filter(p => p.status === '미납').slice(0, 5);
   document.getElementById('unpaid-list').innerHTML = unpaidList.length
@@ -2136,8 +1928,7 @@ function renderStudentList() {
   const search = document.getElementById('student-search').value.toLowerCase();
   const classFlt = document.getElementById('student-class-filter').value;
   const statusFlt = document.getElementById('student-status-filter').value;
-  const sampleFlt = document.getElementById('student-sample-filter').value;
-  const all = scopedStudents();
+  const all = getAll('students');
 
   // 학년 필터 옵션은 실제 입력된 학년 값으로 채운다
   const gradeSel = document.getElementById('student-grade-filter');
@@ -2151,9 +1942,8 @@ function renderStudentList() {
     if (search && !`${s.name}${s.school}${s.parentName}`.toLowerCase().includes(search)) return false;
     if (classFlt && !inClass(s, classFlt)) return false;
     if (gradeFlt && (s.grade || '').trim() !== gradeFlt) return false;
+    if (s.status === '퇴원') return false;   // 퇴원생은 재등록·이탈 화면에서만 조회
     if (statusFlt && s.status !== statusFlt) return false;
-    if (sampleFlt === 'real' && s.isSample) return false;
-    if (sampleFlt === 'sample' && !s.isSample) return false;
     return true;
   }).sort((a, b) => ['재원','휴원','퇴원'].indexOf(a.status) - ['재원','휴원','퇴원'].indexOf(b.status) || a.name.localeCompare(b.name));
 
@@ -2161,29 +1951,26 @@ function renderStudentList() {
   document.getElementById('student-summary').innerHTML = `
     <div><div class="ms-val">${students.length}</div><div class="ms-label">검색 결과</div></div>
     <div><div class="ms-val" style="color:var(--green)">${count('재원')}</div><div class="ms-label">재원</div></div>
-    <div><div class="ms-val" style="color:var(--orange)">${count('휴원')}</div><div class="ms-label">휴원</div></div>
-    <div><div class="ms-val" style="color:var(--red)">${count('퇴원')}</div><div class="ms-label">퇴원</div></div>
-    <div><div class="ms-val" style="color:#4a2c7a">${students.filter(s => s.isSample).length}</div><div class="ms-label">샘플(통계 제외)</div></div>`;
+    <div><div class="ms-val" style="color:var(--orange)">${count('휴원')}</div><div class="ms-label">휴원</div></div>`;
 
-  const director = isDirector();
   const tbody = document.getElementById('student-tbody');
   tbody.innerHTML = students.length
     ? students.map(s => `
-        <tr class="${s.isSample ? 'sample-row' : ''}">
-          <td><a href="#" onclick="openStudentDetail('${s.id}');return false" style="color:var(--primary);font-weight:700;text-decoration:none">${esc(s.name)}</a>${sampleBadge(s)}</td>
+        <tr>
+          <td><a href="#" onclick="openStudentDetail('${s.id}');return false" style="color:var(--primary);font-weight:700;text-decoration:none">${esc(s.name)}</a></td>
           <td>${classBadge(s.className)}${(s.extraClasses || []).map(c => ` <span class="badge badge-gray">＋${esc(c)}</span>`).join('')}</td>
           <td>${esc(s.school)||'—'} ${esc(s.grade)}</td>
           <td>${statusBadge(s.status)}</td>
-          ${director ? `<td>${fmtMoney(s.tuitionFee)}</td>` : ''}
+          <td>${fmtMoney(s.tuitionFee)}</td>
           <td>${esc(s.parentName)||'—'} ${s.parentPhone ? `<br><span style="font-size:11px;color:var(--text-muted)">${esc(s.parentPhone)}</span>` : ''}</td>
           <td style="font-size:12px;color:var(--text-muted)">${fmtDate(s.enrollDate)}</td>
           <td style="white-space:nowrap">
             <button class="btn btn-sm btn-ghost" onclick="openStudentDetail('${s.id}')">상세</button>
-            ${director ? `<button class="btn btn-sm btn-ghost" style="margin-left:4px" onclick="openStudentModal('${s.id}')">수정</button>
-            <button class="btn btn-sm btn-danger" style="margin-left:4px" onclick="deleteStudent('${s.id}')">삭제</button>` : ''}
+            <button class="btn btn-sm btn-ghost" style="margin-left:4px" onclick="openStudentModal('${s.id}')">수정</button>
+            <button class="btn btn-sm btn-danger" style="margin-left:4px" onclick="deleteStudent('${s.id}')">삭제</button>
           </td>
         </tr>`).join('')
-    : `<tr><td colspan="${director ? 8 : 7}" style="text-align:center;color:var(--text-muted);padding:24px">학생 없음</td></tr>`;
+    : `<tr><td colspan="8" style="text-align:center;color:var(--text-muted);padding:24px">학생 없음</td></tr>`;
 }
 
 function classBadge(c) {
@@ -2196,7 +1983,6 @@ function statusBadge(s) {
 }
 
 function openStudentModal(id) {
-  if (!requireDirector()) return;
   editingId['student-modal'] = id || null;
   document.getElementById('student-modal-title').textContent = id ? '학생 정보 수정' : '학생 등록';
   const s = id ? getById('students', id) : {};
@@ -2214,7 +2000,6 @@ function openStudentModal(id) {
   document.getElementById('s-status').value = s.status || '재원';
   document.getElementById('s-tuition').value = s.tuitionFee || '';
   document.getElementById('s-cycle').value = s.tuitionCycle || '월납';
-  document.getElementById('s-sample').checked = !!s.isSample;
   // 기존 학생의 반·상태는 이력이 남는 전용 버튼으로만 변경
   document.getElementById('s-class').disabled = !!id;
   document.getElementById('s-status').disabled = !!id;
@@ -2236,7 +2021,6 @@ function autoFillTuition() {
 }
 
 function saveStudent() {
-  if (!requireDirector()) return;
   const name = document.getElementById('s-name').value.trim();
   if (!name) { alert('이름을 입력하세요.'); return; }
   const editId = editingId['student-modal'];
@@ -2260,7 +2044,6 @@ function saveStudent() {
     tuitionFee: Number(document.getElementById('s-tuition').value) || 0,
     tuitionCycle: document.getElementById('s-cycle').value,
     memo: document.getElementById('s-memo').value,
-    isSample: document.getElementById('s-sample').checked,
   };
 
   const others = getAll('students').filter(s => s.id !== student.id);
@@ -2281,16 +2064,15 @@ function saveStudent() {
 }
 
 function studentRecordCount(id) {
-  return ['attendance','grades','consultations','payments'].reduce((n, k) => n + getAll(k).filter(r => r.studentId === id).length, 0);
+  return ['attendance','grades','consultations','payments','schoolExams'].reduce((n, k) => n + getAll(k).filter(r => r.studentId === id).length, 0);
 }
 
 function deleteStudent(id) {
-  if (!requireDirector()) return;
   const s = getById('students', id);
   if (!s) return;
   const n = studentRecordCount(id);
   if (n > 0) {
-    alert(`${s.name} 학생에게는 출결·성적·상담·수납 기록 ${n}건이 있어 삭제할 수 없습니다.\n기록을 보존하려면 '상태 변경'에서 퇴원 처리하세요.`);
+    alert(`${s.name} 학생에게는 출결·성적·중등 성적·상담·수납 기록 ${n}건이 있어 삭제할 수 없습니다.\n기록을 보존하려면 '상태 변경'에서 퇴원 처리하세요.`);
     return;
   }
   if (remove('students', id)) {
@@ -2301,7 +2083,6 @@ function deleteStudent(id) {
 
 /* === 반 이동 / 상태 변경 === */
 function openMoveModal(id) {
-  if (!requireDirector()) return;
   const s = getById('students', id);
   if (!s) return;
   editingId['move-modal'] = id;
@@ -2324,7 +2105,6 @@ function previewMoveConflicts() {
     ? `<div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:4px">⚠ 이동하면 시간이 겹칩니다</div>${conflictHtml(list)}` : '';
 }
 function saveMove() {
-  if (!requireDirector()) return;
   const arr = getAll('students');
   const s = arr.find(x => x.id === editingId['move-modal']);
   if (!s) return;
@@ -2350,7 +2130,6 @@ function saveMove() {
 }
 
 function openStatusModal(id) {
-  if (!requireDirector()) return;
   const s = getById('students', id);
   if (!s) return;
   editingId['status-modal'] = id;
@@ -2362,7 +2141,6 @@ function openStatusModal(id) {
   openModal('status-modal');
 }
 function saveStatusChange() {
-  if (!requireDirector()) return;
   const arr = getAll('students');
   const s = arr.find(x => x.id === editingId['status-modal']);
   if (!s) return;
@@ -2391,7 +2169,6 @@ let currentDetailId = null;
 let currentDetailTab = 'info';
 
 function openStudentDetail(id) {
-  if (!canSeeStudent(id)) { alert('담당 반 학생만 볼 수 있습니다.'); return; }
   if (currentPage !== 'students') showPage('students');
   currentDetailId = id;
   document.getElementById('students-list-view').style.display = 'none';
@@ -2410,7 +2187,6 @@ function editStudentFromDetail() {
 }
 
 function switchDetailTab(tab) {
-  if (tab === 'payment' && !isDirector()) tab = 'info';
   currentDetailTab = tab;
   document.querySelectorAll('.detail-tab').forEach(b => {
     b.classList.toggle('active', b.dataset.tab === tab);
@@ -2424,7 +2200,7 @@ function renderDetailTab(tab) {
   const s = getById('students', currentDetailId);
   if (!s) return;
 
-  document.getElementById('detail-name').innerHTML = esc(s.name) + sampleBadge(s);
+  document.getElementById('detail-name').innerHTML = esc(s.name);
   document.getElementById('detail-sub').textContent = `${studentClasses(s).join(' + ')} · ${s.school||''} ${s.grade||''} · ${s.status||''}`;
 
   if (tab === 'info') {
@@ -2436,12 +2212,11 @@ function renderDetailTab(tab) {
           ${infoRow('프로그램', esc(s.program)||'—')}
           ${infoRow('학교', `${esc(s.school)||'—'} ${esc(s.grade)}`)}
           ${infoRow('상태', statusBadge(s.status))}
-          ${isDirector() ? infoRow('수강료', fmtMoney(s.tuitionFee) + ' (' + esc(s.tuitionCycle||'월납') + ')') : ''}
+          ${infoRow('수강료', fmtMoney(s.tuitionFee) + ' (' + esc(s.tuitionCycle||'월납') + ')')}
           ${infoRow('등록일', fmtDate(s.enrollDate))}
           ${infoRow('학부모', esc(s.parentName)||'—')}
           ${infoRow('전화', esc(s.parentPhone)||'—')}
           ${infoRow('카카오', esc(s.parentKakao)||'—')}
-          ${infoRow('담당 강사', [...new Set(getSessions().filter(se => inClass(s, se.name)).map(se => teacherName(se.teacherId)))].map(esc).join(', ') || '—')}
           <div style="grid-column:1/-1">${infoRow('등록 기간', periods.map(p => `<span class="badge ${p.status==='재원'?'badge-green':p.status==='휴원'?'badge-orange':'badge-red'}" style="margin:0 4px 4px 0">${periodText(p)}</span>`).join(''))}</div>
           <div style="grid-column:1/-1">${infoRow('메모', esc(s.memo)||'—')}</div>
         </div>
@@ -2458,7 +2233,7 @@ function renderDetailTab(tab) {
       <div class="notice">반을 옮기거나 휴원·퇴원해도 출결·성적·수납·상담 기록은 지워지지 않습니다.</div>
       <div class="card" style="padding:0;overflow:auto">
         <table>
-          <thead><tr><th>날짜</th><th>구분</th><th>변경 전</th><th>변경 후</th><th>사유</th><th>처리자</th></tr></thead>
+          <thead><tr><th>날짜</th><th>구분</th><th>변경 전</th><th>변경 후</th><th>사유</th></tr></thead>
           <tbody>${rows.length ? rows.map(h => `
             <tr>
               <td>${fmtDate(h.date)}</td>
@@ -2466,8 +2241,7 @@ function renderDetailTab(tab) {
               <td>${esc(h.from)||'—'}</td>
               <td style="font-weight:600">${esc(h.to)||'—'}</td>
               <td style="font-size:12px">${esc(h.reason)||''}</td>
-              <td style="font-size:12px;color:var(--text-muted)">${esc(h.by)||''}</td>
-            </tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:16px">이력 없음 (이 기능 도입 전 기록은 남아 있지 않습니다)</td></tr>'}</tbody>
+            </tr>`).join('') : '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:16px">이력 없음 (이 기능 도입 전 기록은 남아 있지 않습니다)</td></tr>'}</tbody>
         </table>
       </div>`;
   }
@@ -2496,6 +2270,18 @@ function renderDetailTab(tab) {
       </div>`;
   }
 
+  if (tab === 'exams') {
+    const list = sortExams(getAll('schoolExams').filter(x => x.studentId === currentDetailId));
+    document.getElementById('detail-exams').innerHTML = `
+      <div style="margin-bottom:12px"><button class="btn btn-primary btn-sm" onclick="openExamModal(null, '${currentDetailId}')">+ 중등 성적 추가</button></div>
+      <div class="card" style="padding:0;overflow:auto">
+        <table>
+          <thead><tr><th>연도</th><th>학년</th><th>학기</th><th>시험</th><th>총점</th><th>객관식</th><th>서술형</th><th>시험범위</th><th>메모</th><th>관리</th></tr></thead>
+          <tbody>${list.length ? list.map(x => `<tr>${examCells(x)}</tr>`).join('') : '<tr><td colspan="10" style="text-align:center;color:var(--text-muted);padding:16px">기록 없음</td></tr>'}</tbody>
+        </table>
+      </div>`;
+  }
+
   if (tab === 'consult') {
     const records = getAll('consultations').filter(c => c.studentId === currentDetailId)
       .sort((a,b) => b.date.localeCompare(a.date));
@@ -2516,7 +2302,7 @@ function renderDetailTab(tab) {
       </div>`;
   }
 
-  if (tab === 'payment' && isDirector()) {
+  if (tab === 'payment') {
     const records = getAll('payments').filter(p => p.studentId === currentDetailId)
       .sort((a,b) => (b.dueDate||'').localeCompare(a.dueDate||''));
     document.getElementById('detail-payment').innerHTML = `
@@ -2584,7 +2370,7 @@ function attendanceSummaryHtml(s, from, to) {
     </div>
     <div class="card" style="padding:0;overflow:auto">
       <table>
-        <thead><tr><th>날짜</th><th>출결</th><th>결석 사유</th><th>숙제</th><th>준비물</th><th>메모</th><th>입력자</th></tr></thead>
+        <thead><tr><th>날짜</th><th>출결</th><th>결석 사유</th><th>숙제</th><th>준비물</th><th>메모</th></tr></thead>
         <tbody>${records.length ? records.map(r => `
           <tr>
             <td>${fmtDate(r.date)} <span style="font-size:11px;color:var(--text-muted)">(${getDayKo(r.date)})</span></td>
@@ -2593,8 +2379,7 @@ function attendanceSummaryHtml(s, from, to) {
             <td>${r.status === '휴원' ? '—' : hwBadge(r.homework)}</td>
             <td>${r.status === '휴원' ? '—' : matBadge(r.materials)}</td>
             <td style="font-size:12px;color:var(--text-muted)">${esc(r.note)}</td>
-            <td style="font-size:12px;color:var(--text-muted)">${esc(r.by)}</td>
-          </tr>`).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:16px">기록 없음</td></tr>'}</tbody>
+          </tr>`).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:16px">기록 없음</td></tr>'}</tbody>
       </table>
     </div>`;
 }
@@ -2622,7 +2407,7 @@ function renderAttendancePage() {
   const targetClasses = classFlt ? [classFlt] : classesToday;
 
   // 재원·휴원 학생만 (퇴원 제외). 휴원 학생은 '휴원'으로 고정 표시해 결석과 구분
-  const students = scopedStudents()
+  const students = getAll('students')
     .filter(s => (s.status === '재원' || s.status === '휴원') && studentClasses(s).some(c => targetClasses.includes(c)))
     .sort((a, b) => (a.className || '').localeCompare(b.className || '') || a.name.localeCompare(b.name));
 
@@ -2650,7 +2435,7 @@ function renderAttendancePage() {
         return `
         <div class="attend-card on-leave" data-sid="${s.id}" data-leave="1">
           <div>
-            <div class="student-name">${esc(s.name)}${sampleBadge(s)}</div>
+            <div class="student-name">${esc(s.name)}</div>
             <div style="font-size:11px;color:var(--text-muted)">${esc(studentClasses(s).join(' + '))}</div>
           </div>
           <div class="controls">
@@ -2663,7 +2448,7 @@ function renderAttendancePage() {
       return `
         <div class="attend-card" id="ac-${s.id}" data-sid="${s.id}">
           <div>
-            <div class="student-name">${esc(s.name)}${sampleBadge(s)}</div>
+            <div class="student-name">${esc(s.name)}</div>
             <div style="font-size:11px;color:var(--text-muted)">${esc(studentClasses(s).join(' + '))}</div>
           </div>
           <div class="controls">
@@ -2698,8 +2483,8 @@ function setAttendMode(mode) {
   if (mode === 'student') {
     const sel = document.getElementById('cum-student');
     const keep = sel.value;
-    const list = scopedStudents().sort((a, b) => a.name.localeCompare(b.name));
-    sel.innerHTML = list.map(s => `<option value="${s.id}">${esc(s.name)} (${esc(s.className||'')}${s.status !== '재원' ? ' · ' + s.status : ''})${s.isSample ? ' [샘플]' : ''}</option>`).join('');
+    const list = getAll('students').sort((a, b) => a.name.localeCompare(b.name));
+    sel.innerHTML = list.map(s => `<option value="${s.id}">${esc(s.name)} (${esc(s.className||'')}${s.status !== '재원' ? ' · ' + s.status : ''})</option>`).join('');
     if (list.some(s => s.id === keep)) sel.value = keep;
     if (!document.getElementById('cum-from').value) document.getElementById('cum-from').value = thisMonth() + '-01';
     if (!document.getElementById('cum-to').value) document.getElementById('cum-to').value = today();
@@ -2712,7 +2497,7 @@ function setAttendMode(mode) {
 function renderAttendanceCumulative() {
   const s = getById('students', document.getElementById('cum-student').value);
   const box = document.getElementById('attendance-cumulative');
-  if (!s || !canSeeStudent(s.id)) { box.innerHTML = '<div class="card text-muted">학생을 선택하세요.</div>'; return; }
+  if (!s) { box.innerHTML = '<div class="card text-muted">학생을 선택하세요.</div>'; return; }
   box.innerHTML = attendanceSummaryHtml(s, document.getElementById('cum-from').value, document.getElementById('cum-to').value);
 }
 
@@ -2780,11 +2565,9 @@ function saveAllAttendance() {
   const cards = [...document.querySelectorAll('#attendance-cards .attend-card')];
   if (!cards.length) { alert('저장할 학생이 없습니다.'); return; }
   const existing = getAll('attendance');
-  const by = currentUserName();
 
   cards.forEach(card => {
     const sid = card.dataset.sid;
-    if (!canSeeStudent(sid)) return;   // 강사는 담당 학생만 저장
     const st = getById('students', sid);
     const idx = existing.findIndex(a => a.studentId === sid && a.date === date);
     let record;
@@ -2801,7 +2584,7 @@ function saveAllAttendance() {
       };
     }
     const full = { ...(idx >= 0 ? existing[idx] : {}), id: idx >= 0 ? existing[idx].id : uid(), studentId: sid, date,
-      ...record, classAtTime: st ? st.className : '', by, savedAt: new Date().toISOString() };
+      ...record, classAtTime: st ? st.className : '', savedAt: new Date().toISOString() };
     if (idx >= 0) existing[idx] = full; else existing.push(full);
   });
   if (!saveAll('attendance', existing)) return;
@@ -2864,7 +2647,6 @@ function renderPaymentsPage() {
 }
 
 function openPaymentModal(id) {
-  if (!requireDirector()) return;
   editingId['payment-modal'] = id || null;
   document.getElementById('payment-modal-title').textContent = id ? '납부 내역 수정' : '납부 내역 추가';
   const p = id ? getById('payments', id) : {};
@@ -2889,7 +2671,6 @@ function openPaymentModalForStudent(sid) {
 }
 
 function savePayment() {
-  if (!requireDirector()) return;
   const amount = Number(document.getElementById('p-amount').value);
   if (!amount) { alert('금액을 입력하세요.'); return; }
   const studentId = document.getElementById('p-student').value;
@@ -2913,7 +2694,6 @@ function savePayment() {
 }
 
 function togglePaymentStatus(id, refresh) {
-  if (!requireDirector()) return;
   const payments = getAll('payments');
   const p = payments.find(x=>x.id===id);
   if (!p) return;
@@ -2925,10 +2705,10 @@ function togglePaymentStatus(id, refresh) {
 }
 
 function deletePaymentRecord(id) {
-  if (requireDirector() && remove('payments', id)) renderPaymentsPage();
+  if (remove('payments', id)) renderPaymentsPage();
 }
 function deletePaymentAndRefresh(id) {
-  if (requireDirector() && remove('payments', id)) renderDetailTab('payment');
+  if (remove('payments', id)) renderDetailTab('payment');
 }
 
 function printStudentReport() {
@@ -2939,7 +2719,7 @@ function printStudentReport() {
 function renderConsultationsPage() {
   const search = document.getElementById('consult-search').value.toLowerCase();
   const flt = document.getElementById('consult-followup-filter').value;
-  const students = scopedStudents();
+  const students = getAll('students');
   const ids = new Set(students.map(s => s.id));
 
   let consults = getAll('consultations').filter(c => ids.has(c.studentId)).sort((a,b) => (b.date||'').localeCompare(a.date||''));
@@ -2955,15 +2735,15 @@ function renderConsultationsPage() {
     const s = students.find(x=>x.id===c.studentId);
     return `<tr>
       <td style="font-size:12px">${fmtDate(c.date)}</td>
-      <td style="font-weight:600">${s?esc(s.name):'—'}${sampleBadge(s)}</td>
+      <td style="font-weight:600">${s?esc(s.name):'—'}</td>
       <td><span class="badge badge-blue">${esc(c.channel)||'—'}</span></td>
-      <td>${esc(c.summary)||'—'}${c.by ? `<div style="font-size:11px;color:var(--text-muted)">작성: ${esc(c.by)}</div>` : ''}</td>
+      <td>${esc(c.summary)||'—'}</td>
       <td style="font-size:12px;color:var(--text-muted)">${esc(c.followUp)}</td>
       <td><span class="badge ${c.done?'badge-green':'badge-orange'}">${c.done?'완료':'미완료'}</span></td>
       <td style="white-space:nowrap">
         <button class="btn btn-sm btn-ghost" onclick="toggleConsultDone('${c.id}')">${c.done?'미완료':'완료'}</button>
         <button class="btn btn-sm btn-ghost" style="margin-left:4px" onclick="openConsultModal('${c.id}')">수정</button>
-        ${isDirector() ? `<button class="btn btn-sm btn-danger" style="margin-left:4px" onclick="deleteConsult('${c.id}')">삭제</button>` : ''}
+        <button class="btn btn-sm btn-danger" style="margin-left:4px" onclick="deleteConsult('${c.id}')">삭제</button>
       </td>
     </tr>`;
   }).join('') : '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:16px">상담 기록 없음</td></tr>';
@@ -2973,7 +2753,7 @@ function openConsultModal(id) {
   editingId['consult-modal'] = id || null;
   document.getElementById('consult-modal-title').textContent = id ? '상담 수정' : '상담 추가';
   const c = id ? getById('consultations', id) : {};
-  const students = scopedStudents();
+  const students = getAll('students');
   const sel = document.getElementById('c-student');
   sel.innerHTML = students.map(s=>`<option value="${s.id}" ${c.studentId===s.id?'selected':''}>${esc(s.name)}${s.status !== '재원' ? ' (' + s.status + ')' : ''}</option>`).join('');
   document.getElementById('c-date').value = c.date || today();
@@ -2993,7 +2773,7 @@ function saveConsult() {
   const summary = document.getElementById('c-summary').value.trim();
   if (!summary) { alert('내용을 입력하세요.'); return; }
   const studentId = document.getElementById('c-student').value;
-  if (!studentId || !canSeeStudent(studentId)) { alert('담당 학생을 선택하세요.'); return; }
+  if (!studentId) { alert('학생을 선택하세요.'); return; }
   const id = editingId['consult-modal'] || uid();
   const prev = getById('consultations', id);
   const ok = upsert('consultations', {
@@ -3005,7 +2785,6 @@ function saveConsult() {
     summary,
     followUp: document.getElementById('c-followup').value,
     done: document.getElementById('c-done').value === 'true',
-    by: prev && prev.by ? prev.by : currentUserName(),
   });
   if (!ok) return;
   closeModal('consult-modal');
@@ -3017,20 +2796,20 @@ function saveConsult() {
 function toggleConsultDone(id) {
   const arr = getAll('consultations');
   const c = arr.find(x=>x.id===id);
-  if (!c || !canSeeStudent(c.studentId)) return;
+  if (!c) return;
   c.done = !c.done;
   if (saveAll('consultations', arr)) renderConsultationsPage();
 }
 
 function deleteConsult(id) {
-  if (requireDirector() && remove('consultations', id)) renderConsultationsPage();
+  if (remove('consultations', id)) renderConsultationsPage();
 }
 
 /* === 성적·진도 === */
 function renderGradesPage() {
   const search = document.getElementById('grade-search').value.toLowerCase();
   const typeFlt = document.getElementById('grade-type-filter').value;
-  const students = scopedStudents();
+  const students = getAll('students');
   const ids = new Set(students.map(s => s.id));
 
   let grades = getAll('grades').filter(g => ids.has(g.studentId)).sort((a,b) => (b.date||'').localeCompare(a.date||''));
@@ -3056,7 +2835,7 @@ function renderGradesPage() {
       <td style="font-size:12px;color:var(--text-muted)">${g.note||''}</td>
       <td>
         <button class="btn btn-sm btn-ghost" onclick="openGradeModal('${g.id}')">수정</button>
-        ${isDirector() ? `<button class="btn btn-sm btn-danger" style="margin-left:4px" onclick="deleteGrade('${g.id}')">삭제</button>` : ''}
+        <button class="btn btn-sm btn-danger" style="margin-left:4px" onclick="deleteGrade('${g.id}')">삭제</button>
       </td>
     </tr>`;
   }).join('') : '<tr><td colspan="11" style="text-align:center;color:var(--text-muted);padding:16px">성적 기록 없음</td></tr>';
@@ -3076,7 +2855,8 @@ function openGradeModal(id) {
   editingId['grade-modal'] = id || null;
   document.getElementById('grade-modal-title').textContent = id ? '성적 수정' : '성적 추가';
   const g = id ? getById('grades', id) : {};
-  const students = scopedStudents();
+  // 퇴원생은 숨김. 단, 퇴원생의 기존 성적을 수정할 때는 그 학생을 남겨 다른 학생으로 바뀌지 않게 한다
+  const students = getAll('students').filter(s => s.status !== '퇴원' || s.id === g.studentId);
   const sel = document.getElementById('g-student');
   sel.innerHTML = students.map(s=>`<option value="${s.id}" ${g.studentId===s.id?'selected':''}>${esc(s.name)}${s.status !== '재원' ? ' (' + s.status + ')' : ''}</option>`).join('');
   document.getElementById('g-date').value = g.date || today();
@@ -3102,13 +2882,12 @@ function saveGrade() {
   const correct = document.getElementById('g-correct').value !== '' ? Number(document.getElementById('g-correct').value) : null;
   const scoreVal = document.getElementById('g-score').value;
   const studentId = document.getElementById('g-student').value;
-  if (!studentId || !canSeeStudent(studentId)) { alert('담당 학생을 선택하세요.'); return; }
+  if (!studentId) { alert('학생을 선택하세요.'); return; }
   const prev = getById('grades', id);
   const st = getById('students', studentId);
   const ok = upsert('grades', {
     ...(prev || {}),
     classAtTime: prev && prev.classAtTime ? prev.classAtTime : (st ? st.className : ''),
-    by: prev && prev.by ? prev.by : currentUserName(),
     id,
     studentId,
     date: document.getElementById('g-date').value,
@@ -3128,8 +2907,121 @@ function saveGrade() {
 }
 
 function deleteGrade(id) {
-  if (requireDirector() && remove('grades', id)) renderGradesPage();
+  if (remove('grades', id)) renderGradesPage();
 }
+
+/* === 중등부 성적 (학교 중간·기말) === */
+function sortExams(list) {
+  const key = x => `${x.year}|${x.grade}|${x.term}|${x.kind === '기말고사' ? 2 : 1}`;   // 최근 시험이 위로
+  return list.sort((a, b) => key(b).localeCompare(key(a)));
+}
+function examPart(score, max) {
+  if (score == null) return '—';
+  return `${score}${max != null ? ` <span class="text-muted">/ ${max}</span>` : '점'}`;
+}
+function examCells(x) {
+  return `
+    <td>${esc(x.year)}</td><td>${esc(x.grade)}</td><td>${esc(x.term)}</td>
+    <td><span class="badge ${x.kind === '기말고사' ? 'badge-purple' : 'badge-blue'}">${esc(x.kind)}</span></td>
+    <td style="font-weight:700;color:var(--primary)">${x.total}점</td>
+    <td>${examPart(x.mc, x.mcMax)}</td><td>${examPart(x.sa, x.saMax)}</td>
+    <td style="font-size:12px">${esc(x.range) || '—'}</td>
+    <td style="font-size:12px;color:var(--text-muted)">${esc(x.note)}</td>
+    <td style="white-space:nowrap">
+      <button class="btn btn-sm btn-ghost" onclick="openExamModal('${x.id}')">수정</button>
+      <button class="btn btn-sm btn-danger" style="margin-left:4px" onclick="deleteExam('${x.id}')">삭제</button>
+    </td>`;
+}
+function renderExamsPage() {
+  const val = id => document.getElementById(id).value;
+  const students = getAll('students');
+  const all = getAll('schoolExams').filter(x => students.some(s => s.id === x.studentId));
+
+  const yearSel = document.getElementById('exam-year-filter');
+  const keep = yearSel.value;
+  const years = [...new Set(all.map(x => String(x.year)))].sort().reverse();
+  yearSel.innerHTML = '<option value="">전체 연도</option>' + years.map(y => `<option>${esc(y)}</option>`).join('');
+  yearSel.value = years.includes(keep) ? keep : '';
+
+  const q = val('exam-search').toLowerCase();
+  const nameOf = x => students.find(s => s.id === x.studentId).name;
+  const list = sortExams(all.filter(x =>
+    (!q || nameOf(x).toLowerCase().includes(q)) &&
+    (!yearSel.value || String(x.year) === yearSel.value) &&
+    (!val('exam-grade-filter') || x.grade === val('exam-grade-filter')) &&
+    (!val('exam-term-filter') || x.term === val('exam-term-filter')) &&
+    (!val('exam-kind-filter') || x.kind === val('exam-kind-filter'))));
+  document.getElementById('exam-tbody').innerHTML = list.length
+    ? list.map(x => `<tr><td style="font-weight:600">${esc(nameOf(x))}</td>${examCells(x)}</tr>`).join('')
+    : '<tr><td colspan="11" style="text-align:center;color:var(--text-muted);padding:16px">중등부 성적 기록 없음</td></tr>';
+}
+function refreshExams() {
+  if (currentPage === 'exams') renderExamsPage();
+  else if (currentPage === 'students' && currentDetailTab === 'exams') renderDetailTab('exams');
+}
+// 새로 입력할 때만, 같은 학생의 같은 해 기록에서 학년을 채운다
+function prefillExamGrade() {
+  if (editingId['exam-modal']) return;
+  const last = sortExams(getAll('schoolExams').filter(x => x.studentId === document.getElementById('x-student').value))[0];
+  const year = Number(document.getElementById('x-year').value);
+  document.getElementById('x-grade').value = last && Number(last.year) === year ? last.grade : '';
+}
+function calcExamTotal() {
+  const mc = document.getElementById('x-mc').value, sa = document.getElementById('x-sa').value;
+  const total = document.getElementById('x-total');
+  const both = mc !== '' && sa !== '';
+  if (both) total.value = Math.round((Number(mc) + Number(sa)) * 10) / 10;
+  else if (total.readOnly) total.value = '';   // 자동 합산값은 한쪽을 지우면 남기지 않는다
+  total.readOnly = both;
+}
+function openExamModal(id, sid) {
+  editingId['exam-modal'] = id || null;
+  document.getElementById('exam-modal-title').textContent = id ? '중등부 성적 수정' : '중등부 성적 추가';
+  const x = id ? getById('schoolExams', id) : { studentId: sid };
+  const students = getAll('students').filter(s => s.status !== '퇴원' || s.id === x.studentId);
+  document.getElementById('x-student').innerHTML = '<option value="">선택하세요</option>' + students.map(s =>
+    `<option value="${s.id}">${esc(s.name)} (${esc(s.className)}${s.status !== '재원' ? ' · ' + esc(s.status) : ''})</option>`).join('');
+  const set = (k, v) => { document.getElementById('x-' + k).value = v == null ? '' : v; };
+  set('student', x.studentId); set('year', x.year || today().slice(0, 4));
+  set('grade', x.grade); set('term', x.term); set('kind', x.kind); set('date', x.date);
+  set('mc', x.mc); set('mcmax', x.mcMax); set('sa', x.sa); set('samax', x.saMax);
+  set('total', x.total); set('range', x.range); set('note', x.note);
+  document.getElementById('x-total').readOnly = x.mc != null && x.sa != null;
+  prefillExamGrade();
+  openModal('exam-modal');
+}
+function saveExam() {
+  const val = k => document.getElementById('x-' + k).value.trim();
+  const num = k => val(k) === '' ? null : Number(val(k));
+  const bad = ['mc','mcmax','sa','samax','total'].some(k => {
+    const el = document.getElementById('x-' + k);
+    return el.validity.badInput || (num(k) != null && num(k) < 0);
+  });
+  if (bad) { alert('점수는 0 이상의 숫자로 입력하세요.'); return; }
+  if (!val('student')) { alert('학생을 선택하세요.'); return; }
+  if (!/^20\d\d$/.test(val('year'))) { alert('연도를 4자리로 입력하세요.'); return; }
+  if (!val('grade') || !val('term') || !val('kind')) { alert('학년·학기·시험(중간/기말)을 모두 선택하세요.'); return; }
+  if (num('total') == null) { alert('총점을 입력하세요. (객관식과 서술형을 모두 넣으면 자동 합산됩니다)'); return; }
+  if (num('mc') != null && num('mcmax') != null && num('mc') > num('mcmax')) { alert('객관식 점수가 배점보다 큽니다.'); return; }
+  if (num('sa') != null && num('samax') != null && num('sa') > num('samax')) { alert('서술형 점수가 배점보다 큽니다.'); return; }
+  if (num('total') < (num('mc') || 0) + (num('sa') || 0) - 0.05) { alert('총점이 세부 점수보다 작습니다. 점수를 확인하세요.'); return; }
+  if (num('total') > 100) { alert('총점이 100점을 넘습니다. 점수를 확인하세요.'); return; }
+
+  const id = editingId['exam-modal'] || uid();
+  const item = {
+    ...(getById('schoolExams', id) || {}), id, studentId: val('student'), year: Number(val('year')),
+    grade: val('grade'), term: val('term'), kind: val('kind'), date: val('date'),
+    mc: num('mc'), mcMax: num('mcmax'), sa: num('sa'), saMax: num('samax'), total: num('total'),
+    range: val('range'), note: val('note'),
+  };
+  if (getAll('schoolExams').some(x => x.id !== id && ['studentId','year','grade','term','kind'].every(k => x[k] === item[k]))) {
+    alert('이 학생의 같은 시험 성적이 이미 있습니다. 기존 기록을 수정해 주세요.'); return;
+  }
+  if (!upsert('schoolExams', item)) return;
+  closeModal('exam-modal');
+  refreshExams();
+}
+function deleteExam(id) { if (remove('schoolExams', id)) refreshExams(); }
 
 /* === 홍보 관리 === */
 function renderMarketingPage() {
@@ -3179,7 +3071,6 @@ function openMarketingModal(id) {
 }
 
 function saveMarketing() {
-  if (!requireDirector()) return;
   const title = document.getElementById('m-title').value.trim();
   if (!title) { alert('제목을 입력하세요.'); return; }
   const id = editingId['marketing-modal'] || uid();
@@ -3197,21 +3088,16 @@ function saveMarketing() {
 }
 
 function deleteMarketing(id) {
-  if (requireDirector() && remove('marketing', id)) renderMarketingPage();
+  if (remove('marketing', id)) renderMarketingPage();
 }
 
 /* === 반 편성·시간표 === */
 function renderTimetable() {
   const sessions = getSessions();
   const students = getAll('students');
-  const director = isDirector();
-
-  // 중복 확인: 원장은 전체, 강사는 담당 수업 기준
-  const scopeSessions = sessions.filter(inRoleSession);
-  const conflicts = findConflicts(director ? sessions : scopeSessions, scopedStudents());
+  const conflicts = findConflicts(sessions, students);
   document.getElementById('conflict-list').innerHTML =
-    conflictHtml(conflicts, '✓ 겹치는 시간이 없습니다. (같은 강사·같은 교실·같은 학생의 수업 시간이 서로 겹치지 않음)') +
-    (sessions.some(s => !s.room) && director ? '<p style="font-size:11px;color:var(--text-muted);margin-top:8px">※ 교실이 비어 있는 수업은 교실 중복 검사에서 빠집니다. 수업 목록에서 교실을 입력하세요.</p>' : '');
+    conflictHtml(conflicts, '✓ 겹치는 시간이 없습니다. (수업끼리, 학생별 수강 수업끼리 겹치지 않음)');
 
   // 주간 시간표 (토요일은 수업이 있을 때만)
   const days = WEEK_DAYS.filter(d => d !== '토' || sessions.some(s => s.days.includes('토')));
@@ -3223,7 +3109,7 @@ function renderTimetable() {
     ${days.map(d => `<div class="tt-header">${d}요일</div>`).join('')}
     ${starts.map(t => `<div class="tt-time">${t}</div>${days.map(day => {
         const list = sessions.filter(s => s.start === t && s.days.includes(day));
-        return `<div class="tt-cell">${list.map(x => `<div class="tt-class" style="background:${CLASS_COLORS[x.name] || '#6B1F68'};${inRoleSession(x) ? '' : 'opacity:0.45'}">${esc(x.name)}<span class="time-label">${x.start}~${x.end} · ${esc(teacherName(x.teacherId))}${x.room ? ' · ' + esc(x.room) : ''}</span></div>`).join('')}</div>`;
+        return `<div class="tt-cell">${list.map(x => `<div class="tt-class" style="background:${CLASS_COLORS[x.name] || '#6B1F68'}">${esc(x.name)}<span class="time-label">${x.start}~${x.end}${x.room ? ' · ' + esc(x.room) : ''}</span></div>`).join('')}</div>`;
       }).join('')}`).join('')}`;
 
   // 수업 목록
@@ -3234,31 +3120,30 @@ function renderTimetable() {
       <td>${classBadge(s.name)}</td>
       <td>${s.days.join('·')}</td>
       <td>${s.start}~${s.end}</td>
-      <td>${esc(teacherName(s.teacherId))}</td>
       <td>${esc(s.room) || '<span class="text-muted">미입력</span>'}</td>
       <td>${countIn(s.name)}명</td>
-      ${director ? `<td style="white-space:nowrap">
+      <td style="white-space:nowrap">
         <button class="btn btn-sm btn-ghost" onclick="openSessionModal('${s.id}')">수정</button>
         <button class="btn btn-sm btn-danger" style="margin-left:4px" onclick="deleteSession('${s.id}')">삭제</button>
-      </td>` : ''}
-    </tr>`).join('') : `<tr><td colspan="7" class="text-muted" style="text-align:center;padding:16px">등록된 수업이 없습니다.</td></tr>`;
+      </td>
+    </tr>`).join('') : `<tr><td colspan="6" class="text-muted" style="text-align:center;padding:16px">등록된 수업이 없습니다.</td></tr>`;
 
   // 반 편성 현황
-  const names = director ? classNames() : myClassNames();
+  const names = classNames();
   document.getElementById('class-roster').innerHTML = names.map(n => {
     const list = students.filter(s => s.status !== '퇴원' && inClass(s, n))
       .sort((a, b) => a.name.localeCompare(b.name));
     return `<div class="roster-box">
       <h4><span>${esc(n)}</span><span class="text-muted" style="font-weight:400">${list.filter(s => s.status === '재원').length}명</span></h4>
       ${list.length ? list.map(s => `<div class="roster-student">
-        <span><a href="#" onclick="openStudentDetail('${s.id}');return false" style="color:var(--text);text-decoration:none">${s.className !== n ? '＋' : ''}${esc(s.name)}</a>${sampleBadge(s)}${s.status === '휴원' ? ' <span class="badge badge-orange">휴원</span>' : ''}</span>
-        ${director && s.className === n ? `<button class="btn btn-sm btn-ghost" onclick="openMoveModal('${s.id}')">이동</button>` : ''}
+        <span><a href="#" onclick="openStudentDetail('${s.id}');return false" style="color:var(--text);text-decoration:none">${s.className !== n ? '＋' : ''}${esc(s.name)}</a>${s.status === '휴원' ? ' <span class="badge badge-orange">휴원</span>' : ''}</span>
+        ${s.className === n ? `<button class="btn btn-sm btn-ghost" onclick="openMoveModal('${s.id}')">이동</button>` : ''}
       </div>`).join('') : '<div class="text-muted" style="font-size:12px">학생 없음</div>'}
     </div>`;
   }).join('');
 
   // 반 이동 이력
-  const visible = new Set(scopedStudents().map(s => s.id));
+  const visible = new Set(getAll('students').map(s => s.id));
   const moves = getAll('history').filter(h => h.kind === '반 이동' && visible.has(h.studentId))
     .sort((a, b) => (b.date + b.at).localeCompare(a.date + a.at));
   document.getElementById('move-history-tbody').innerHTML = moves.length ? moves.map(h => {
@@ -3269,28 +3154,22 @@ function renderTimetable() {
       <td>${esc(h.from)}</td>
       <td>${esc(h.to)}</td>
       <td style="font-size:12px">${esc(h.reason)}</td>
-      <td style="font-size:12px;color:var(--text-muted)">${esc(h.by)}</td>
     </tr>`;
-  }).join('') : '<tr><td colspan="6" class="text-muted" style="text-align:center;padding:16px">반 이동 기록 없음</td></tr>';
+  }).join('') : '<tr><td colspan="5" class="text-muted" style="text-align:center;padding:16px">반 이동 기록 없음</td></tr>';
 }
 
 function openSessionModal(id) {
-  if (!requireDirector()) return;
   editingId['session-modal'] = id || null;
-  const s = id ? getById('classes', id) : { days: [], teacherId: DIRECTOR_ID };
+  const s = id ? getById('classes', id) : { days: [] };
   document.getElementById('session-modal-title').textContent = id ? '수업 수정' : '수업 추가';
   document.getElementById('ss-name').value = s.name || '';
   document.getElementById('ss-name-list').innerHTML = classNames().map(n => `<option value="${esc(n)}">`).join('');
-  document.getElementById('ss-teacher').innerHTML = getAll('teachers')
-    .filter(t => t.active !== false || t.id === s.teacherId)
-    .map(t => `<option value="${t.id}">${esc(t.name)}${t.id === DIRECTOR_ID ? '' : ' (강사)'}</option>`).join('');
-  document.getElementById('ss-teacher').value = s.teacherId || DIRECTOR_ID;
   document.getElementById('ss-days').innerHTML = WEEK_DAYS.map(d =>
     `<label><input type="checkbox" value="${d}" ${s.days.includes(d) ? 'checked' : ''} onchange="previewSessionConflicts()"> ${d}</label>`).join('');
   document.getElementById('ss-start').value = s.start || '';
   document.getElementById('ss-end').value = s.end || '';
   document.getElementById('ss-room').value = s.room || '';
-  ['ss-name','ss-teacher','ss-start','ss-end','ss-room'].forEach(i => { document.getElementById(i).onchange = previewSessionConflicts; });
+  ['ss-name','ss-start','ss-end','ss-room'].forEach(i => { document.getElementById(i).onchange = previewSessionConflicts; });
   previewSessionConflicts();
   openModal('session-modal');
 }
@@ -3301,7 +3180,6 @@ function readSessionForm() {
     days: [...document.querySelectorAll('#ss-days input:checked')].map(i => i.value),
     start: document.getElementById('ss-start').value,
     end: document.getElementById('ss-end').value,
-    teacherId: document.getElementById('ss-teacher').value,
     room: document.getElementById('ss-room').value.trim(),
   };
 }
@@ -3319,7 +3197,6 @@ function previewSessionConflicts() {
   box.innerHTML = list.length ? `<div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:4px">⚠ 시간이 겹칩니다</div>${conflictHtml(list)}` : '<p style="font-size:12px;color:var(--green)">✓ 겹치는 시간 없음</p>';
 }
 function saveSession() {
-  if (!requireDirector()) return;
   const d = readSessionForm();
   if (!d.name) { alert('반 이름을 입력하세요.'); return; }
   if (!d.days.length) { alert('요일을 하나 이상 선택하세요.'); return; }
@@ -3339,11 +3216,9 @@ function saveSession() {
   }
   closeModal('session-modal');
   fillClassSelects();
-  applyRoleUI();
   renderTimetable();
 }
 function deleteSession(id) {
-  if (!requireDirector()) return;
   const s = getById('classes', id);
   if (!s) return;
   const lastOfName = getSessions().filter(x => x.name === s.name).length === 1;
@@ -3362,7 +3237,6 @@ function lastConsult(studentId) {
     .sort((a, b) => (b.date || '').localeCompare(a.date || ''))[0];
 }
 function renderRetentionPage() {
-  if (!isDirector()) return;
   const q = document.getElementById('ret-search').value.toLowerCase();
   const stF = document.getElementById('ret-status-filter').value;
   const rnF = document.getElementById('ret-renewal-filter').value;
@@ -3380,8 +3254,8 @@ function renderRetentionPage() {
     const paid = lastPaid(s.id);
     const con = lastConsult(s.id);
     const rn = (s.renewal && s.renewal.state) || '미확인';
-    return `<tr class="${s.isSample ? 'sample-row' : ''}">
-      <td style="font-weight:700">${esc(s.name)}${sampleBadge(s)}</td>
+    return `<tr>
+      <td style="font-weight:700">${esc(s.name)}</td>
       <td>${classBadge(s.className)}</td>
       <td>${statusBadge(s.status)}</td>
       <td style="font-size:12px">최초 ${fmtDate(s.enrollDate)}<br><span class="text-muted">${periodText(cur)} · 재원 누적 약 ${enrolledMonths.toFixed(1)}개월</span></td>
@@ -3393,11 +3267,10 @@ function renderRetentionPage() {
   }).join('') : '<tr><td colspan="8" class="text-muted" style="text-align:center;padding:16px">학생 없음</td></tr>';
 }
 function openRetentionModal(id) {
-  if (!requireDirector()) return;
   const s = getById('students', id);
   if (!s) return;
   editingId['retention-modal'] = id;
-  document.getElementById('rt-title').innerHTML = `${esc(s.name)}${sampleBadge(s)} — 등록·상담 이력`;
+  document.getElementById('rt-title').innerHTML = `${esc(s.name)} — 등록·상담 이력`;
   const periods = enrollmentPeriods(s);
   const consults = getAll('consultations').filter(c => c.studentId === id).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
   const pays = getAll('payments').filter(p => p.studentId === id).sort((a, b) => (b.dueDate || '').localeCompare(a.dueDate || '')).slice(0, 6);
@@ -3406,7 +3279,7 @@ function openRetentionModal(id) {
     <div class="card-title" style="font-size:13px;margin-bottom:6px">등록 기간 (상태 변경 기록 기준)</div>
     <div style="margin-bottom:12px">${periods.map(p => `<span class="badge ${p.status==='재원'?'badge-green':p.status==='휴원'?'badge-orange':'badge-red'}" style="margin:0 4px 4px 0">${periodText(p)}</span>`).join('')}</div>
     <div class="card-title" style="font-size:13px;margin-bottom:6px">반·상태 변경 이력</div>
-    <div style="font-size:12px;margin-bottom:12px">${hist.length ? hist.map(h => `<div style="padding:3px 0">${fmtDate(h.date)} · <strong>${esc(h.kind)}</strong> ${esc(h.from)} → ${esc(h.to)} ${h.reason ? '· ' + esc(h.reason) : ''} <span class="text-muted">(${esc(h.by)})</span></div>`).join('') : '<span class="text-muted">이력 없음</span>'}</div>
+    <div style="font-size:12px;margin-bottom:12px">${hist.length ? hist.map(h => `<div style="padding:3px 0">${fmtDate(h.date)} · <strong>${esc(h.kind)}</strong> ${esc(h.from)} → ${esc(h.to)} ${h.reason ? '· ' + esc(h.reason) : ''}</div>`).join('') : '<span class="text-muted">이력 없음</span>'}</div>
     <div class="card-title" style="font-size:13px;margin-bottom:6px">최근 수납</div>
     <div style="font-size:12px;margin-bottom:12px">${pays.length ? pays.map(p => `<div style="padding:3px 0">${fmtDate(p.dueDate)} · ${fmtMoney(p.amount)} · <span class="badge ${p.status==='완납'?'badge-green':'badge-red'}">${p.status}</span> ${p.paidDate ? '(' + fmtDate(p.paidDate) + ' 납부)' : ''}</div>`).join('') : '<span class="text-muted">수납 기록 없음</span>'}</div>
     <div class="card-title" style="font-size:13px;margin-bottom:6px"><span>상담 기록 ${consults.length}건</span><button class="btn btn-sm btn-ghost" onclick="openConsultModalForStudent('${id}')">+ 상담 추가</button></div>
@@ -3417,11 +3290,10 @@ function openRetentionModal(id) {
   openModal('retention-modal');
 }
 function saveRenewal() {
-  if (!requireDirector()) return;
   const arr = getAll('students');
   const s = arr.find(x => x.id === editingId['retention-modal']);
   if (!s) return;
-  s.renewal = { state: document.getElementById('rt-renewal').value, note: document.getElementById('rt-note').value.trim(), date: today(), by: currentUserName() };
+  s.renewal = { state: document.getElementById('rt-renewal').value, note: document.getElementById('rt-note').value.trim(), date: today() };
   if (!saveAll('students', arr)) return;
   closeModal('retention-modal');
   renderRetentionPage();
@@ -3433,7 +3305,6 @@ let _csvParsed = { attendance: [], grades: [] };
 function openCsvImportModal(e) {
   const file = e.target.files[0];
   if (!file) return;
-  if (!requireDirector()) { e.target.value = ''; return; }
 
   const reader = new FileReader();
   reader.onload = ev => {
@@ -4165,10 +4036,10 @@ function renderDailyPage() {
   const date = dateEl.value;
   const dayKo = getDayKo(date);
 
-  // 이 날 수업 있는 반 목록 (반 편성 기준, 강사는 담당 반만)
+  // 이 날 수업 있는 반 목록 (반 편성 기준)
   const classesForDay = [...new Set(sessionsOn(dayKo).map(t => t.name))];
 
-  const students = scopedStudents().filter(s => s.status === '재원');
+  const students = getAll('students').filter(s => s.status === '재원');
   const container = document.getElementById('daily-classes');
 
   if (classesForDay.length === 0) {
@@ -4214,7 +4085,7 @@ function refreshClassReports(cacheKey, date, className) {
   const hw = document.getElementById('hw-' + cacheKey)?.value || '';
   const dayKo = getDayKo(date);
   const startTime = startTimeFor(className, dayKo);
-  const students = scopedStudents().filter(s => s.status === '재원' && inClass(s, className));
+  const students = getAll('students').filter(s => s.status === '재원' && inClass(s, className));
   const listEl = document.getElementById('student-list-' + cacheKey);
   if (listEl) listEl.innerHTML = students.map(s => buildStudentDailyCard(s, date, className, startTime, hw)).join('');
 }
@@ -4330,22 +4201,8 @@ function init() {
   ensureSeedData();
   fillClassSelects();
   initPaymentMonthSelect();
-  // 강사 계정이 비활성화됐으면 세션을 비운다
-  const sess = getSession();
-  if (sess && sess.role === 'teacher') {
-    const t = getById('teachers', sess.teacherId);
-    if (!t || t.active === false) sessionStorage.removeItem(PREFIX + 'role');
-  }
-  // PIN이 있으면 탭을 새로 열 때마다 사용자 선택
-  if (!getSession() && getDirectorPinHash()) {
-    setSession({ role: 'teacher', teacherId: '' });   // 선택 전에는 아무 반도 보이지 않음
-    openRoleModal();
-  }
-  applyRoleUI();
-  if (isDirector()) {
-    checkBackupAlert();
-    checkThursdayBackupReminder();
-  }
+  checkBackupAlert();
+  checkThursdayBackupReminder();
   renderDashboard();
 }
 
