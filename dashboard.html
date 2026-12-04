@@ -638,6 +638,17 @@ tr:hover td { background: var(--bg); }
 .task-form input[type=text] { flex: 1 1 200px; }
 .task-form input[type=text], .task-form input[type=number] { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit; }
 .task-form label { display: flex; align-items: center; gap: 5px; font-size: 13px; }
+.year-cell .yc-theme { font-size: 11px; line-height: 1.45; }
+.plan-strip { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 10px 14px; margin-bottom: 12px; background: #f5eef6; border-radius: 8px; font-size: 13px; line-height: 1.6; }
+.plan-strip > div { flex: 1 1 260px; min-width: 0; }
+.task-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.task-tab { font: inherit; font-size: 12px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 16px; background: #fff; color: var(--text); cursor: pointer; }
+.task-tab[aria-pressed=true] { background: var(--primary); border-color: var(--primary); color: #fff; }
+.task-form select { padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit; }
+.plan-ref { margin-top: 14px; font-size: 13px; }
+.plan-ref summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
+.plan-ref dt { font-weight: 700; margin-top: 8px; color: var(--primary); }
+.plan-ref dd { margin: 2px 0 0; line-height: 1.6; overflow-wrap: anywhere; }
 /* 신규 문의 단계 */
 .inq-steps { display: flex; gap: 4px; }
 .inq-step { font: inherit; font-size: 11px; line-height: 1.4; text-align: left; min-width: 92px; padding: 5px 9px; border-radius: 6px; border: 1px solid var(--border); background: #f3f3f5; color: #4b4b4b; cursor: pointer; white-space: nowrap; }
@@ -729,18 +740,26 @@ tr:hover td { background: var(--bg); }
             <strong id="year-label"></strong>
             <button class="btn btn-sm btn-ghost" aria-label="다음 해" onclick="moveYear(1)">▶</button>
             <button class="btn btn-sm btn-ghost" onclick="goThisMonth()">이번 달</button>
+            <button class="btn btn-sm btn-ghost" onclick="document.getElementById('planFile').click()">플랜 불러오기</button>
+            <input type="file" id="planFile" accept=".md,.txt" style="display:none" onchange="importPlan(event)">
           </div>
         </div>
+        <div id="plan-strip"></div>
         <div class="year-grid" id="year-grid"></div>
         <div style="margin-top:18px">
           <div class="card-title" id="task-title" style="margin-bottom:4px"></div>
+          <div id="task-theme" class="text-muted" style="font-size:13px"></div>
+          <button class="btn btn-sm btn-ghost" id="task-copy" style="margin-top:8px" onclick="copyPlanMonth()"></button>
+          <div class="task-tabs" id="task-tabs"></div>
           <div id="task-list"></div>
           <div class="task-form">
             <input type="text" id="task-text" placeholder="이 달에 해야 할 일 입력" aria-label="해야 할 일" maxlength="100" onkeydown="if(event.key==='Enter'&&!event.isComposing)addTask()">
+            <select id="task-cat" aria-label="분류"></select>
             <input type="number" id="task-day" min="1" max="31" placeholder="일" aria-label="날짜(일, 선택)" style="width:70px">
             <label><input type="checkbox" id="task-repeat"> 매달 반복</label>
             <button class="btn btn-primary btn-sm" onclick="addTask()">+ 추가</button>
           </div>
+          <details class="plan-ref" id="plan-ref"><summary>참고: 실행 과제·공휴일·학생 루틴·키워드</summary><dl id="plan-ref-body" style="margin:0"></dl></details>
         </div>
       </div>
 
@@ -1663,7 +1682,7 @@ const DEFAULT_SESSIONS = [
   { name: '아이비반',     days: ['월','수'],       start: '16:30', end: '18:30' },
 ];
 // 백업·복원 대상
-const DATA_KEYS = ['students','attendance','grades','consultations','payments','marketing','classes','history','schoolExams','inquiries','yearTasks'];
+const DATA_KEYS = ['students','attendance','grades','consultations','payments','marketing','classes','history','schoolExams','inquiries','yearTasks','yearPlan'];
 
 /* === 스토리지 헬퍼 === */
 function getAll(key) {
@@ -3074,16 +3093,18 @@ function renderYearPlan() {
     const list = tasksOf(ym), n = list.filter(x => taskDone(x, ym)).length;
     return `<button type="button" class="year-cell${ym === thisMonth() ? ' now' : ''}${ym === planMonth ? ' sel' : ''}" aria-pressed="${ym === planMonth}" onclick="selectMonth('${ym}')">
       <span class="yc-head"><span>${i + 1}월${ym === thisMonth() ? ' · 이번 달' : ''}</span>${list.length ? `<span>${n}/${list.length}</span>` : ''}</span>
-      ${list.slice(0, 3).map(x => `<span class="yc-item${taskDone(x, ym) ? ' done' : ''}">${x.day ? x.day + '일 ' : ''}${esc(x.text)}</span>`).join('')}
-      ${list.length > 3 ? `<span class="yc-item">외 ${list.length - 3}건</span>` : ''}
+      ${planMonthInfo(ym) ? `<span class="yc-theme">${planMonthInfo(ym).title.split(' / ').slice(0, 3).map(esc).join('<br>')}</span>` : list.slice(0, 3).map(x => `<span class="yc-item${taskDone(x, ym) ? ' done' : ''}">${x.day ? x.day + '일 ' : ''}${esc(x.text)}</span>`).join('')}
+      ${!planMonthInfo(ym) && list.length > 3 ? `<span class="yc-item">외 ${list.length - 3}건</span>` : ''}
     </button>`;
   }).join('');
   const list = tasksOf(planMonth);
+  renderPlanExtras(list);
   document.getElementById('task-title').textContent = `${planYear}년 ${Number(planMonth.slice(5))}월 주요 할 일 (${list.filter(x => taskDone(x, planMonth)).length}/${list.length} 완료)`;
-  document.getElementById('task-list').innerHTML = list.length ? list.map(x => `
+  const shown = list.filter(x => !taskTab || (x.cat || '기타') === taskTab);
+  document.getElementById('task-list').innerHTML = shown.length ? shown.map(x => `
     <div class="task-row${taskDone(x, planMonth) ? ' done' : ''}">
       <input type="checkbox" id="tk-${x.id}" ${taskDone(x, planMonth) ? 'checked' : ''} onchange="toggleTask('${x.id}')">
-      <label class="task-text" for="tk-${x.id}">${x.day ? `<strong>${x.day}일</strong> ` : ''}${esc(x.text)}${x.repeat ? ' <span class="badge badge-purple">매달</span>' : ''}</label>
+      <label class="task-text" for="tk-${x.id}">${taskCatBadge(x)}${x.day && !x.planKey && !x.copyOf ? `<strong>${x.day}일</strong> ` : ''}${esc(x.text)}${x.repeat ? ' <span class="badge badge-purple">매달</span>' : ''}</label>
       <button class="btn btn-sm btn-ghost" onclick="editTask('${x.id}')">수정</button>
       <button class="btn btn-sm btn-danger" onclick="deleteTask('${x.id}')">삭제</button>
     </div>`).join('') : '<p class="text-muted" style="padding:8px 0">입력된 할 일이 없습니다.</p>';
@@ -3098,7 +3119,7 @@ function addTask() {
   const max = repeat.checked ? 31 : new Date(y, m, 0).getDate();
   const d = day.value === '' ? null : Number(day.value);
   if (day.validity.badInput || (d != null && (!Number.isInteger(d) || d < 1 || d > max))) { alert(`날짜는 1~${max} 사이로 입력하세요.`); return; }
-  if (!upsert('yearTasks', { id: uid(), text: text.value.trim(), day: d, repeat: repeat.checked, from: planMonth, done: [] })) return;
+  if (!upsert('yearTasks', { id: uid(), text: text.value.trim(), cat: document.getElementById('task-cat').value, day: d, repeat: repeat.checked, from: planMonth, done: [] })) return;
   text.value = ''; day.value = ''; repeat.checked = false;
   renderYearPlan(); text.focus();
 }
@@ -3120,6 +3141,214 @@ function deleteTask(id) {
     upsert('yearTasks', { ...x, until: ymd(new Date(y, m - 2, 1)).slice(0, 7) });
   } else if (!remove('yearTasks', id)) return;
   renderYearPlan();
+}
+
+/* === 연간 플랜 불러오기 (플랜 내용은 이 브라우저에만 저장) === */
+const TASK_CATS = {
+  '행사': ['#f3e3f2', '#6b1f68'], '수납': ['#dcfce7', '#166534'], '세금': ['#fde2e2', '#8f1d1d'],
+  '소통': ['#dbeafe', '#1e40af'], '홍보': ['#ffedd5', '#8a3410'], '기타': ['#e5e7eb', '#374151'],
+};
+let taskTab = '';
+const getPlan = y => getAll('yearPlan').find(p => p.year === Number(y));
+function planMonthInfo(ym) {
+  const p = getPlan(ym.slice(0, 4));
+  return p ? p.months[Number(ym.slice(5)) - 1] : null;
+}
+function taskCatBadge(x) {
+  const c = x.cat || '기타', [bg, fg] = TASK_CATS[c] || TASK_CATS['기타'];
+  return `<span class="badge" style="background:${bg};color:${fg};white-space:nowrap;margin-right:6px">${esc(c)}</span>`;
+}
+function setTaskTab(c) { taskTab = c; renderYearPlan(); }
+function renderPlanExtras(list) {
+  const catSel = document.getElementById('task-cat');
+  if (!catSel.options.length) { catSel.innerHTML = Object.keys(TASK_CATS).map(c => `<option>${c}</option>`).join(''); catSel.value = '기타'; }
+  const tab = (value, label, l) => `<button type="button" class="task-tab" aria-pressed="${taskTab === value}" onclick="setTaskTab('${value}')">${label} ${l.filter(x => taskDone(x, planMonth)).length}/${l.length}</button>`;
+  document.getElementById('task-tabs').innerHTML = tab('', '전체', list) + Object.keys(TASK_CATS).map(c => tab(c, c, list.filter(x => (x.cat || '기타') === c))).join('');
+
+  const src = copySource();
+  const copyBtn = document.getElementById('task-copy');
+  copyBtn.style.display = src ? '' : 'none';
+  if (src) copyBtn.textContent = `${src.slice(0, 4)}년 ${Number(src.slice(5))}월 플랜 할 일 가져오기`;
+
+  const m = planMonthInfo(planMonth);
+  document.getElementById('task-theme').textContent = m ? m.title : '';
+
+  // 목표·마일스톤: 보고 있는 해의 플랜, 없으면 다음 해 플랜
+  const mon = Number(planMonth.slice(5));
+  const p = getPlan(planYear) || getPlan(planYear + 1);
+  let strip = '';
+  if (p) {
+    const inYear = p.year === planYear;
+    const active = getAll('students').filter(s => s.status === '재원').length;
+    const g = p.goal;
+    if (g) {
+      const due = g.month && thisMonth() <= `${p.year}-${pad2(g.month)}`;
+      strip += `<div><strong>목표</strong> ${esc(g.name)}<br>현재 재원 <strong>${active}명</strong>${due ? ` / 목표 ${g.count}명 (${active >= g.count ? '달성' : g.count - active + '명 남음'})` : ''}${inYear ? `<br>${Math.ceil(mon / 3)}분기: ${esc(g.quarters[Math.ceil(mon / 3) - 1] || '')}` : ''}</div>`;
+    }
+    const ms = inYear ? p.milestones.filter(x => x.from <= mon && mon <= x.to) : p.milestones.slice(0, 1);
+    if (ms.length) strip += `<div><strong>${inYear ? mon + '월 핵심 일정' : p.year + '년 첫 핵심 일정'}</strong>${ms.map(x => `<br>${esc(x.name)} <span class="text-muted">(${esc(x.period)})</span>`).join('')}</div>`;
+  }
+  document.getElementById('plan-strip').innerHTML = strip ? `<div class="plan-strip">${strip}</div>` : '';
+
+  // 참고 (체크 없음)
+  const refs = m ? m.refs.slice() : [];
+  const acts = getAll('yearPlan').flatMap(x => x.actions).filter(a => a.start.slice(0, 7) <= planMonth && planMonth <= a.end.slice(0, 7));
+  if (acts.length) refs.unshift(['실행 과제', acts.map(a => `${a.pri} ${a.name} (${a.start.slice(5).replace('-', '/')}~${a.end.slice(5).replace('-', '/')})`)]);
+  document.getElementById('plan-ref').style.display = refs.length ? '' : 'none';
+  document.getElementById('plan-ref-body').innerHTML = refs.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v.map(esc).join('<br>')}</dd>`).join('');
+}
+
+// 플랜이 없는 해에서, 다른 해 플랜의 같은 달 할 일을 복사해 온다
+function copySource() {
+  if (getPlan(planYear)) return null;
+  const y = getAll('yearPlan').map(p => p.year).sort((a, b) => Math.abs(a - planYear) - Math.abs(b - planYear))[0];
+  return y ? y + planMonth.slice(4) : null;
+}
+function copyPlanMonth() {
+  const src = copySource();
+  if (!src) return;
+  const diff = planYear - Number(src.slice(0, 4)), mon = Number(planMonth.slice(5));
+  const all = getAll('yearTasks');
+  const have = new Set(all.filter(x => x.from === planMonth).map(x => x.copyOf));
+  const add = all.filter(x => x.planKey && x.from === src && !have.has(x.planKey)).map(x => ({
+    id: uid(), copyOf: x.planKey, cat: x.cat, day: x.day, repeat: false, from: planMonth, done: [],
+    // 연도는 그 해에 맞게 옮기고, 날짜 옆 요일은 다시 계산한다
+    text: x.text.replace(/20\d\d/g, y => Number(y) + diff)
+      .replace(/(?:(\d{1,2})\/)?(\d{1,2})\([월화수목금토일]\)/g, (s, m, d) => s.replace(/\(.\)$/, '(' + '일월화수목금토'[new Date(planYear, (m ? Number(m) : mon) - 1, Number(d)).getDay()] + ')')),
+  }));
+  if (!add.length) { alert('이미 모두 가져왔습니다.'); return; }
+  const label = ym => `${ym.slice(0, 4)}년 ${Number(ym.slice(5))}월`;
+  if (!confirm(`${label(src)} 할 일 ${add.length}개를 ${label(planMonth)}에 복사합니다.\n문구 속 연도는 ${Math.abs(diff)}년 ${diff < 0 ? '앞당겨' : '늦춰'} 바꾸고, 체크는 따로 관리됩니다. 진행할까요?`)) return;
+  if (saveAll('yearTasks', [...all, ...add])) renderYearPlan();
+}
+
+// 괄호 안 쉼표는 나누지 않는다
+function splitTop(s) {
+  const out = []; let depth = 0, cur = '';
+  for (const ch of s) {
+    if (ch === '(') depth++;
+    if (ch === ')') depth--;
+    if (ch === ',' && depth === 0) { out.push(cur.trim()); cur = ''; } else cur += ch;
+  }
+  out.push(cur.trim());
+  return out.filter(Boolean);
+}
+// 문장 맨 앞의 날짜만 읽는다: "10(수)", "1(토)~31(월)"(마지막 날), "3/2(화)", "2/6~9"(첫날)
+function leadDay(text, month) {
+  const s = text.replace(/^\[정기\]\s*/, '');
+  let m = s.match(/^(\d{1,2})\/(\d{1,2})/);
+  if (m) return Number(m[1]) === month ? Number(m[2]) : null;
+  m = s.match(/^(\d{1,2})\([월화수목금토일]\)(?:~(\d{1,2})\([월화수목금토일]\))?/);
+  return m ? Number(m[2] || m[1]) : null;
+}
+function parsePlan(md) {
+  const lines = md.replace(/^\uFEFF/, '').replace(/\r/g, '').split('\n').map(l => l.trim());
+  const head = lines.find(l => /^# .*20\d\d/.test(l));
+  if (!head) return null;
+  const year = Number(head.match(/20\d\d/)[0]);
+  const months = Array.from({ length: 12 }, () => ({ title: '', refs: [] }));
+  const plan = { year, months, milestones: [], goal: null, actions: [] };
+  const items = [];
+  const add = (mon, cat, text) => {
+    if (!text || text === '-') return;
+    items.push({ ym: `${year}-${pad2(mon)}`, cat, text, day: leadDay(text, mon) });
+  };
+  const ref = (mon, k, v) => {
+    const r = months[mon - 1].refs.find(x => x[0] === k);
+    if (r) r[1].push(v); else months[mon - 1].refs.push([k, [v]]);
+  };
+  const cells = l => l.replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+  const CH = { '전화/카톡상담': '소통', '스튜디오 게시판/데스크': '소통', '카톡 공지·성장 리포트': '소통', '지인소개·리텐션': '소통',
+    '네이버 블로그': '홍보', '인스타그램': '홍보', '네이버 플레이스·예약': '홍보', '당근·오프라인': '홍보' };
+  let sec = '', mon = 0, block = '', channel = '', header = [];
+  lines.forEach(l => {
+    let m;
+    if ((m = l.match(/^## (\d+)\./))) { sec = m[1]; mon = 0; block = ''; channel = ''; return; }
+    if (/^## /.test(l)) { sec = ''; return; }
+    if (sec === '1' && l.startsWith('|')) {
+      const c = cells(l);
+      if (c.length < 4 || c[0] === '구분' || /^-+$/.test(c[0])) return;
+      const ms = [...c[2].replace(/\([^)]*\)/g, '').matchAll(/(\d{1,2})(?:월|\/\d)/g)].map(x => Number(x[1])).filter(n => n >= 1 && n <= 12);
+      if (ms.length) plan.milestones.push({ name: c[1], period: c[2], from: Math.min(...ms), to: Math.max(...ms) });
+    }
+    if (sec === '2') {
+      if ((m = l.match(/^### (\d+)월\s*[—–-]\s*(.+)$/))) { mon = Number(m[1]); months[mon - 1].title = m[2]; block = ''; return; }
+      if (!mon) return;
+      if ((m = l.match(/^\*\*(.+?)\*\*\s*(.*)$/))) {
+        block = m[1];
+        if (block === '운영·학부모 소통') splitTop(m[2]).forEach(x => add(mon, '소통', x));
+        else if (m[2]) ref(mon, block, m[2]);
+        return;
+      }
+      if ((m = l.match(/^- (.+)$/))) {
+        const x = m[1];
+        if (block === '학원 행사·이벤트') add(mon, '행사', x);
+        else if (block === '수강료 수납') add(mon, '수납', x);
+        else if (block === '세금') { if (/해당 없음|^\((해당 시|직원)/.test(x)) ref(mon, '세금 참고', x); else add(mon, '세금', x); }
+        else ref(mon, block || '기타', x);
+      }
+    }
+    if (sec === '3') {
+      if ((m = l.match(/^### (.+?) · (.+)$/))) { channel = m[1] === '마케팅 채널' ? m[2].replace(/\s*\(.*\)$/, '') : m[2]; block = m[1]; header = []; return; }
+      if (l.startsWith('|') && channel) {
+        const c = cells(l);
+        if (/^\d+월$/.test(c[0])) { header = c.map(x => parseInt(x)); return; }
+        if (/^-+$/.test(c[0])) return;
+        c.forEach((x, i) => {
+          if (!header[i] || !x || x === '-') return;
+          if (block === '마케팅 채널') add(header[i], CH[channel] || '홍보', `${channel}: ${x}`);
+          else ref(header[i], channel, x);
+        });
+      }
+    }
+    if (sec === '4' && l.startsWith('|') && !plan.goal) {
+      const c = cells(l);
+      if (c[0] === '목표 1') {
+        const g = c[1].match(/(\d+)월.*?(\d+)명/);
+        plan.goal = { name: c[1], month: g ? Number(g[1]) : null, count: g ? Number(g[2]) : null, quarters: c.slice(3, 7) };
+      }
+    }
+    if (sec === '5' && l.startsWith('|')) {
+      const c = cells(l);
+      if (/^\d{4}-\d\d-\d\d$/.test(c[3]) && /^\d{4}-\d\d-\d\d$/.test(c[4])) plan.actions.push({ name: c[0], pri: c[1], start: c[3], end: c[4] });
+    }
+  });
+  return items.length ? { plan, items } : null;
+}
+function importPlan(e) {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => applyPlan(ev.target.result);
+  reader.readAsText(file);
+}
+function applyPlan(text) {
+  const r = parsePlan(text);
+  if (!r) { alert('연간 플랜 형식을 읽지 못했습니다. 「2027 씬잉글리쉬 연간 플랜.md」 같은 파일인지 확인하세요.'); return; }
+  const { plan, items } = r;
+  const all = getAll('yearTasks');
+  const old = all.filter(x => x.planKey && x.planYear === plan.year);
+  const byKey = new Map(old.map(x => [x.planKey, x]));
+  const seen = new Set();
+  const fresh = [];
+  items.forEach(i => {
+    const planKey = `${i.ym}|${i.cat}|${i.text}`;
+    if (seen.has(planKey)) return;
+    seen.add(planKey);
+    const prev = byKey.get(planKey);
+    // 이미 있던 항목은 체크·직접 수정한 문구를 그대로 둔다
+    fresh.push(prev || { id: uid(), planKey, planYear: plan.year, text: i.text, cat: i.cat, day: i.day, repeat: false, from: i.ym, done: [] });
+  });
+  const gone = old.filter(x => !seen.has(x.planKey));
+  const keep = gone.filter(x => (x.done || []).length);   // 완료 기록은 남긴다
+  if (!confirm(`${plan.year}년 플랜을 불러옵니다.\n\n할 일 ${fresh.length}개 (새 항목 ${fresh.filter(x => !byKey.has(x.planKey)).length}개)${gone.length ? `\n파일에서 빠진 항목 ${gone.length - keep.length}개는 삭제, 완료한 ${keep.length}개는 유지` : ''}\n직접 입력한 할 일과 체크 기록은 그대로 둡니다. 진행할까요?`)) return;
+  const rest = all.filter(x => !(x.planKey && x.planYear === plan.year));
+  const ok = saveAll('yearTasks', [...rest, ...fresh, ...keep]) && saveAll('yearPlan', [...getAll('yearPlan').filter(p => p.year !== plan.year), plan]);
+  if (!ok) return;
+  planMonth = thisMonth().startsWith(String(plan.year)) ? thisMonth() : plan.year + '-01';
+  renderYearPlan();
+  alert(`${plan.year}년 플랜을 불러왔습니다. 할 일 ${fresh.length}개`);
 }
 
 /* === 신규 문의·상담 === */
